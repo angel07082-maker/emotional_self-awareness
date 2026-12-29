@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情緒觀察紀錄系統｜首頁與安裝指南</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --card-white: #FFFFFF;
+      --primary-brown: #A96B44;
+      --primary-brown-dark: #8D5533;
+      --text-main: #3D2E22;
+      --text-muted: #786555;
+      --sage-green: #4DA674;
+      --soft-border: #E8DEC8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.55s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full bg-white/90 backdrop-blur border-b border-[#E8DEC8] sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 葉子圖示 SVG -->
+        <div class="w-9 h-9 rounded-xl bg-[#F3ECE1] flex items-center justify-center shrink-0 border border-[#E8DEC8]">
+          <svg class="w-5 h-5 text-[#4DA674]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-[#3D2E22] truncate">情緒觀察紀錄系統</h1>
+          <p class="text-[11px] sm:text-xs text-[#786555] truncate">安靜地看見此刻的感受與需求</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 shrink-0">
+        <a href="mood_journal_intro.html"
+           class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#F0E5D5] text-[#3D2E22] transition-colors">
+          介面介紹
+        </a>
+        <a href="mood_journal_setup_guide.html"
+           class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#A96B44] hover:bg-[#8D5533] text-white transition-colors shadow-sm">
+          安裝教學簡報
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+
+    <!-- Hero 視覺主區塊 -->
+    <section class="bg-white rounded-3xl border border-[#E8DEC8] shadow-[0_12px_32px_rgba(61,46,34,0.06)] p-6 sm:p-10 md:p-12 relative overflow-hidden animate-fade-up">
+      <!-- 柔和裝飾圓 -->
+      <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#F5EFE6] pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-52 h-52 rounded-full bg-[#EEF6F1] pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-2xl space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF6F1] text-[#3A7D58] border border-[#D4E9DC] text-xs font-semibold">
+          <span>🌿</span> Google 試算表 × Apps Script 個人專屬空間
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-bold text-[#3D2E22] leading-tight">
+          花 3 分鐘，建立屬於自己的<br class="hidden sm:block" />情緒觀察日記與手機 App
+        </h2>
+
+        <p class="text-sm sm:text-base text-[#5C4B3D] leading-relaxed">
+          所有情緒紀錄與滋養時刻圖片皆安全存放在您個人的 Google 雲端硬碟中，不經過第三方伺服器。搭配互動式安裝教學簡報，跟著步驟就能輕鬆完成部署與手機桌面捷徑設定。
+        </p>
+
+        <!-- 主要行動按鈕 -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="mood_journal_intro.html"
+             class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#F0E5D5] text-[#3D2E22] text-sm sm:text-base font-bold transition-all">
+            <span>👀</span> 先看系統介面介紹
+          </a>
+          <a href="mood_journal_setup_guide.html"
+             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#A96B44] hover:bg-[#8D5533] text-white text-sm sm:text-base font-bold shadow-sm transition-all">
+            <span>📖</span> 開始互動式安裝教學（19 步）
+          </a>
+          <a href="https://docs.google.com/spreadsheets/d/1cSIJQA1nHdmOTe9cP_4r0D3cj17_2ehQcevQNlkGzyA/edit?usp=sharing"
+             target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#4DA674] hover:bg-[#3e8c60] text-white text-sm sm:text-base font-semibold transition-all">
+            <span>↗</span> 開啟試算表範本
+          </a>
+          <button type="button" id="copyTemplateBtn"
+             class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#F0E5D5] text-[#3D2E22] text-sm font-semibold transition-all">
+            <span>📋</span> 複製範本連結
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四大安裝階段總覽 -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg sm:text-xl font-bold text-[#3D2E22]">安裝流程四大階段</h3>
+        <span class="text-xs text-[#786555]">新手也能輕鬆完成</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-[#E8DEC8] p-5 shadow-sm hover:border-[#A96B44] transition-colors">
+          <div class="w-8 h-8 rounded-xl bg-[#F3ECE1] text-[#A96B44] font-bold text-sm flex items-center justify-center mb-3">1</div>
+          <h4 class="font-bold text-[#3D2E22] text-sm mb-1.5">建立試算表副本</h4>
+          <p class="text-xs text-[#6B5645] leading-relaxed">開啟範本連結，從「檔案 → 建立副本」複製到自己的 Google 雲端硬碟。</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E8DEC8] p-5 shadow-sm hover:border-[#A96B44] transition-colors">
+          <div class="w-8 h-8 rounded-xl bg-[#F3ECE1] text-[#A96B44] font-bold text-sm flex items-center justify-center mb-3">2</div>
+          <h4 class="font-bold text-[#3D2E22] text-sm mb-1.5">部署網頁應用程式</h4>
+          <p class="text-xs text-[#6B5645] leading-relaxed">透過「擴充功能 → Apps Script」一鍵部署並授權，取得專屬的 /exec 網址。</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E8DEC8] p-5 shadow-sm hover:border-[#A96B44] transition-colors">
+          <div class="w-8 h-8 rounded-xl bg-[#F3ECE1] text-[#A96B44] font-bold text-sm flex items-center justify-center mb-3">3</div>
+          <h4 class="font-bold text-[#3D2E22] text-sm mb-1.5">設定專屬登入密碼</h4>
+          <p class="text-xs text-[#6B5645] leading-relaxed">第一次登入設定密碼（至少 4 碼），自動建立紅、藍、綠、黃四區情緒詞彙。</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E8DEC8] p-5 shadow-sm hover:border-[#A96B44] transition-colors">
+          <div class="w-8 h-8 rounded-xl bg-[#EEF6F1] text-[#4DA674] font-bold text-sm flex items-center justify-center mb-3">4</div>
+          <h4 class="font-bold text-[#3D2E22] text-sm mb-1.5">加入手機主畫面</h4>
+          <p class="text-xs text-[#6B5645] leading-relaxed">掃描 QR Code 或複製網址至手機，加入主畫面後即可像 App 一樣秒開。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四區情緒詞彙預覽卡片 -->
+    <section class="bg-white rounded-3xl border border-[#E8DEC8] p-6 sm:p-8 space-y-4">
+      <div>
+        <h3 class="text-lg sm:text-xl font-bold text-[#3D2E22]">內建四區情緒詞彙</h3>
+        <p class="text-xs sm:text-sm text-[#786555] mt-1">協助您更細緻地覺察當下的愉悅度與活力狀態，也支援自訂詞彙。</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl border-2 border-[#E05A5A] bg-[#FDF5F5]">
+          <div class="font-bold text-[#A82626] mb-2">● 紅區－低愉悅高活力</div>
+          <div class="flex flex-wrap gap-1.5 text-white">
+            <span class="px-2 py-0.5 rounded-full bg-[#E05A5A]">憤怒</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#E05A5A]">焦慮</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#E05A5A]">緊張</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#E05A5A]">挫敗</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border-2 border-[#4E8CC9] bg-[#F3F8FC]">
+          <div class="font-bold text-[#1E548B] mb-2">● 藍區－低愉悅低活力</div>
+          <div class="flex flex-wrap gap-1.5 text-white">
+            <span class="px-2 py-0.5 rounded-full bg-[#4E8CC9]">疲累</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4E8CC9]">難過</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4E8CC9]">低落</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4E8CC9]">失望</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border-2 border-[#4DA674] bg-[#F2F9F5]">
+          <div class="font-bold text-[#21633E] mb-2">● 綠區－高愉悅低活力</div>
+          <div class="flex flex-wrap gap-1.5 text-white">
+            <span class="px-2 py-0.5 rounded-full bg-[#4DA674]">平靜</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4DA674]">放鬆</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4DA674]">滿足</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4DA674]">安心</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border-2 border-[#E6A817] bg-[#FDF9EE]">
+          <div class="font-bold text-[#825B00] mb-2">● 黃區－高愉悅高活力</div>
+          <div class="flex flex-wrap gap-1.5 text-white">
+            <span class="px-2 py-0.5 rounded-full bg-[#E6A817]">愉悅</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#E6A817]">興奮</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#E6A817]">有動力</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#E6A817]">期待</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub 上傳提示卡片 -->
+    <section class="rounded-2xl bg-[#FAF6F0] border border-[#E8DEC8] p-5 text-xs sm:text-sm text-[#6B5645] flex items-start gap-3">
+      <span class="text-lg leading-none">📌</span>
+      <div class="space-y-1">
+        <div class="font-bold text-[#3D2E22]">GitHub Pages 上傳提醒</div>
+        <p class="leading-relaxed">
+          請將 <code class="px-1.5 py-0.5 rounded bg-white border border-[#E8DEC8] text-[#A96B44]">index.html</code>、<code class="px-1.5 py-0.5 rounded bg-white border border-[#E8DEC8] text-[#A96B44]">mood_journal_intro.html</code> 與 <code class="px-1.5 py-0.5 rounded bg-white border border-[#E8DEC8] text-[#A96B44]">mood_journal_setup_guide.html</code> 放在同一個 GitHub Repository 的根目錄，並於 Settings → Pages 開啟部署即可。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="w-full bg-white/80 border-t border-[#E8DEC8] py-5 px-4 text-center text-xs text-[#786555]">
+    <div class="max-w-5xl mx-auto">
+      情緒觀察紀錄系統｜個人隱私優先・資料完全儲存於您的 Google 雲端硬碟
+    </div>
+  </footer>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#3D2E22] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    已複製試算表範本連結！
+  </div>
+
+  <script>
+    const TEMPLATE_URL = 'https://docs.google.com/spreadsheets/d/1cSIJQA1nHdmOTe9cP_4r0D3cj17_2ehQcevQNlkGzyA/edit?usp=sharing';
+    const copyBtn = document.getElementById('copyTemplateBtn');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    copyBtn.addEventListener('click', () => {
+      const tempInput = document.createElement('input');
+      tempInput.value = TEMPLATE_URL;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('已複製 Google 試算表範本連結！');
+    });
+  </script>
+</body>
+</html>
