@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情緒觀察紀錄系統 — 安裝教學互動式簡報</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --card-white: #FFFFFF;
+      --primary-brown: #A96B44;
+      --primary-brown-dark: #8D5533;
+      --text-main: #3D2E22;
+      --text-muted: #786555;
+      --sage-green: #4DA674;
+      --soft-border: #E8DEC8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 柔和進場動畫 */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-animate {
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+
+    /* 強調框呼吸動畫 */
+    @keyframes pulseRing {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
+      }
+    }
+
+    @keyframes pulseBlue {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(37, 99, 235, 0);
+      }
+    }
+
+    .highlight-red {
+      border: 2.5px solid #DC2626;
+      animation: pulseRing 2s infinite;
+    }
+
+    .highlight-blue {
+      border: 2.5px solid #2563EB;
+      animation: pulseBlue 2s infinite;
+    }
+
+    .step-badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EBE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C4B0;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full bg-white/90 backdrop-blur border-b border-[#E8DEC8] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 葉子圖示 SVG -->
+        <div class="w-9 h-9 rounded-xl bg-[#F3ECE1] flex items-center justify-center shrink-0 border border-[#E8DEC8]">
+          <svg class="w-5 h-5 text-[#4DA674]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-[#3D2E22] truncate">情緒觀察紀錄系統｜安裝教學</h1>
+          <p class="text-[11px] sm:text-xs text-[#786555] truncate">互動式網頁簡報・共 19 步驟</p>
+        </div>
+      </div>
+
+      <!-- 階段快速標籤 (桌面版顯示) -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-[#FAF6F0] p-1 rounded-xl border border-[#E8DEC8]" id="phaseTabs">
+        <button data-goto="0" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">1. 建立副本</button>
+        <button data-goto="4" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">2. 部署系統</button>
+        <button data-goto="12" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">3. 設定密碼</button>
+        <button data-goto="15" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">4. 手機安裝</button>
+      </nav>
+
+      <!-- 功能按鈕 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="overviewBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#F1E7D8] text-[#3D2E22] transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+          <span class="hidden sm:inline">步驟總覽</span>
+        </button>
+      </div>
+    </div>
+    <!-- 頂部進度條 -->
+    <div class="w-full h-1 bg-[#EFE7DB]">
+      <div id="progressBar" class="h-full bg-[#A96B44] transition-all duration-300" style="width: 5.26%;"></div>
+    </div>
+  </header>
+
+  <!-- 主要簡報舞台 -->
+  <main class="flex-1 flex flex-col justify-center max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <div id="slideCard" class="bg-white rounded-3xl border border-[#E8DEC8] shadow-[0_10px_30px_rgba(61,46,34,0.06)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[480px] sm:min-h-[520px]">
+      <!-- 左側：文字說明區 -->
+      <section class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#EFE7DB] bg-[#FFFEFC]">
+        <div>
+          <!-- 階段與截圖標記 -->
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span id="phaseBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F3ECE1] text-[#A96B44]">
+              階段 1/4：建立副本
+            </span>
+            <span id="screenshotBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#EEF6F1] text-[#3A7D58] border border-[#D4E9DC]">
+              對應截圖 #01
+            </span>
+          </div>
+
+          <!-- 步驟標題 -->
+          <h2 id="stepTitle" class="text-xl sm:text-2xl font-bold text-[#3D2E22] leading-snug mb-3">
+            登入 Google 帳號，前往試算表範本
+          </h2>
+
+          <!-- 步驟描述 -->
+          <p id="stepDesc" class="text-sm sm:text-[15px] text-[#5C4B3D] leading-relaxed mb-5">
+            請先登入您的 Google 帳號（如果沒有可以免費申請），再點選下方連結前往試算表範本。
+          </p>
+
+          <!-- 操作重點清單 -->
+          <ul id="stepPoints" class="space-y-2.5 text-sm text-[#3D2E22] mb-5"></ul>
+
+          <!-- 額外動作區塊（如複製連結按鈕） -->
+          <div id="extraAction" class="mb-4"></div>
+        </div>
+
+        <!-- 貼心提醒卡片 -->
+        <div id="tipBox" class="rounded-2xl bg-[#FAF6F0] border border-[#E8DEC8] p-3.5 text-xs sm:text-[13px] text-[#6B5645] flex gap-2.5 items-start">
+          <span class="text-base leading-none">💡</span>
+          <span id="tipText">這個範本僅供檢視，無法直接編輯，必須先建立副本到您自己的 Google 雲端硬碟。</span>
+        </div>
+      </section>
+
+      <!-- 右側：擬真 UI 操作示意圖 -->
+      <section class="lg:col-span-7 p-5 sm:p-8 bg-[#F5EFE6] flex items-center justify-center relative overflow-hidden">
+        <!-- 裝飾背景圓 -->
+        <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#EFE5D7] opacity-60 pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-[#E8F0EA] opacity-60 pointer-events-none"></div>
+        <div id="mockupContainer" class="w-full max-w-xl relative z-10 slide-animate"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 底部控制列 -->
+  <footer class="w-full bg-white/95 border-t border-[#E8DEC8] py-3.5 px-4 sm:px-6 sticky bottom-0 z-20">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- 左側：頁碼與自動播放 -->
+      <div class="flex items-center gap-2.5">
+        <span id="pageIndicator" class="text-sm font-bold text-[#3D2E22] bg-[#FAF6F0] border border-[#E8DEC8] px-3 py-1.5 rounded-xl min-w-[78px] text-center">
+          01 / 19
+        </span>
+        <button id="playToggleBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#F1E7D8] text-[#3D2E22] transition-colors flex items-center gap-1.5">
+          <span id="playIcon">▶</span>
+          <span id="playLabel" class="hidden sm:inline">自動導覽</span>
+        </button>
+        <button id="restartBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E8DEC8] bg-white hover:bg-[#FAF6F0] text-[#786555] transition-colors hidden sm:inline-flex items-center gap-1">
+          ↺ 重頭開始
+        </button>
+      </div>
+
+      <!-- 右側：上一頁 / 下一頁 -->
+      <div class="flex items-center gap-2">
+        <button id="prevBtn" class="px-4 py-2 rounded-xl text-sm font-semibold border border-[#E8DEC8] bg-white hover:bg-[#FAF6F0] text-[#3D2E22] disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+          ← 上一步
+        </button>
+        <button id="nextBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#A96B44] hover:bg-[#8D5533] text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+          下一步 →
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 步驟總覽彈出視窗 -->
+  <div id="overviewModal" class="fixed inset-0 bg-[#3D2E22]/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#FAF6F0] border border-[#E8DEC8] rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-white border-b border-[#E8DEC8] flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-[#3D2E22]">全部安裝步驟總覽（19 步）</h3>
+          <p class="text-xs text-[#786555]">點擊任一張卡片即可快速跳轉</p>
+        </div>
+        <button id="closeOverviewBtn" class="w-9 h-9 rounded-full bg-[#FAF6F0] hover:bg-[#EFE5D7] flex items-center justify-center text-[#3D2E22] font-bold">✕</button>
+      </div>
+      <div id="overviewGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 複製成功 Toast 訊息 -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#3D2E22] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    已複製範本連結！
+  </div>
+
+  <script>
+    const TEMPLATE_URL = 'https://docs.google.com/spreadsheets/d/1cSIJQA1nHdmOTe9cP_4r0D3cj17_2ehQcevQNlkGzyA/edit?usp=sharing';
+
+    // 嚴格對應原 Word 檔 19 張截圖順序
+    const slides = [
+      {
+        phase: '階段 1/4：建立副本',
+        phaseIndex: 0,
+        title: '登入 Google 帳號，前往試算表範本',
+        desc: '請先登入您的 Google 帳號（若無帳號可免費申請），接著點選或貼上分享的連結，前往 Google 試算表範本。',
+        points: [
+          '確認右上角已登入您要使用的 Google 帳號',
+          '開啟後畫面會顯示「僅供檢視」，這是正常的'
+        ],
+        tip: '這個範本僅供檢視，無法編輯，請接續下一步「建立副本」到自己的雲端硬碟。',
+        hasLinkAction: true,
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-[#DDD4C7] shadow-lg overflow-hidden text-xs">
+            <div class="bg-[#F8F9FA] px-3.5 py-2.5 border-b border-gray-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-[#0F9D58] text-white flex items-center justify-center font-bold text-[10px]">田</span>
+                <span class="font-semibold text-gray-800">情緒觀察紀錄範本</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium border border-blue-200">僅供檢視</span>
+            </div>
+            <div class="bg-[#EEF4FF] px-3.5 py-2 text-blue-800 font-medium border-b border-blue-100 flex items-center gap-1.5">
+              <span>←</span>
+              <span>這個範本僅供檢視，無法編輯，請先點選 1.「檔案」2.「建立副本」</span>
+            </div>
+            <div class="p-3 bg-[#FAF6F0]">
+              <div class="bg-[#A96B44] text-white font-bold px-3 py-2 rounded-t-lg flex items-center gap-1.5">
+                <span>🌿</span> 情緒觀察紀錄系統 — 開始使用指南
+              </div>
+              <div class="bg-white border border-t-0 border-[#E8DEC8] rounded-b-lg p-3 space-y-2 text-[11px] text-[#5C4B3D]">
+                <div class="flex gap-2 pb-1.5 border-b border-[#F2EBE1]">
+                  <span class="font-bold w-24 shrink-0 text-[#3D2E22]">快速設定 3 步驟</span>
+                  <span>操作說明</span>
+                </div>
+                <div class="flex gap-2">
+                  <span class="font-semibold w-24 shrink-0">步驟 1</span>
+                  <span>打開新手設定精靈</span>
+                </div>
+                <div class="flex gap-2">
+                  <span class="font-semibold w-24 shrink-0">步驟 2</span>
+                  <span>部署成網頁應用程式</span>
+                </div>
+                <div class="flex gap-2">
+                  <span class="font-semibold w-24 shrink-0">步驟 3</span>
+                  <span>存網址並設定密碼</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 1/4：建立副本',
+        phaseIndex: 0,
+        title: '點選「檔案 → 建立副本」',
+        desc: '在試算表範本的左上角工具列中，將範本複製一份到自己的 Google 雲端硬碟。',
+        points: [
+          '點選左上角選單「1. 檔案」',
+          '在展開的下拉選單中點選「2. 建立副本」'
+        ],
+        tip: '建立副本後，所有紀錄與圖片都只會存放在您個人的 Google 雲端硬碟中，隱私安全有保障。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-[#DDD4C7] shadow-lg overflow-hidden text-xs relative">
+            <div class="px-3 py-2 border-b border-gray-200 flex items-center gap-2 text-gray-600">
+              <div class="relative px-2 py-1 rounded bg-blue-50 text-blue-800 font-bold highlight-blue flex items-center gap-1">
+                <span class="step-badge-num bg-blue-600">1</span> 檔案
+              </div>
+              <span>編輯</span><span>查看</span><span>插入</span><span>格式</span><span>資料</span><span>工具</span><span>擴充功能</span>
+            </div>
+            <div class="p-3 bg-[#FAF6F0] min-h-[210px] relative">
+              <!-- 模擬下拉選單 -->
+              <div class="bg-white w-52 rounded-lg shadow-xl border border-gray-200 py-1.5 text-gray-700 relative z-10">
+                <div class="px-3 py-1.5 hover:bg-gray-50 flex items-center gap-2">📄 新文件</div>
+                <div class="px-3 py-1.5 hover:bg-gray-50 flex items-center gap-2">📂 開啟</div>
+                <div class="px-3 py-1.5 mx-1 rounded bg-blue-50 text-blue-800 font-bold highlight-blue flex items-center justify-between">
+                  <span class="flex items-center gap-2">📑 建立副本</span>
+                  <span class="step-badge-num bg-blue-600">2</span>
+                </div>
+                <div class="px-3 py-1.5 text-gray-400 flex items-center gap-2">👥 共用</div>
+                <div class="px-3 py-1.5 text-gray-400 flex items-center gap-2">⬇️ 下載</div>
+              </div>
+              <div class="mt-3 text-[11px] text-[#786555] pl-2">建立後即擁有完整的編輯與部署權限。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 1/4：建立副本',
+        phaseIndex: 0,
+        title: '設定副本名稱並儲存',
+        desc: '在跳出的「複製文件」視窗中，您可以自由命名，並確認儲存位置。',
+        points: [
+          '「1. 名稱」可修改成自己喜歡的檔名',
+          '資料夾預設儲存在「我的雲端硬碟」最外層',
+          '點擊右下角藍色按鈕「2. 建立副本」'
+        ],
+        tip: '系統會自動一併複製附加的 Apps Script 檔案（情緒觀察紀錄_v2），無須手動複製程式碼。',
+        mockup: () => `
+          <div class="bg-black/20 p-4 sm:p-6 rounded-2xl flex items-center justify-center">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 text-xs space-y-3.5 border border-gray-200">
+              <div class="text-base font-bold text-gray-800">複製文件</div>
+              <div>
+                <div class="text-[11px] text-blue-700 font-semibold mb-1">1. 可以修改成自己喜歡的檔名</div>
+                <div class="border-2 border-blue-600 rounded-lg px-3 py-2 text-gray-800 font-medium bg-white">
+                  情緒觀察紀錄範本 的副本
+                </div>
+              </div>
+              <div>
+                <div class="text-[11px] text-gray-500 mb-1">附加的 Apps Script 檔案</div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 text-blue-700 font-medium bg-gray-50">
+                  ↗ 情緒觀察紀錄_v2
+                </div>
+              </div>
+              <div>
+                <div class="text-[11px] text-gray-500 mb-1">資料夾（預設最外層）</div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-blue-500 text-blue-700 font-medium bg-blue-50/40">
+                  📁 我的雲端硬碟
+                </div>
+              </div>
+              <div class="flex justify-end items-center gap-3 pt-2">
+                <span class="text-gray-500 font-medium">取消</span>
+                <div class="px-4 py-2 rounded-full bg-blue-600 text-white font-bold highlight-blue flex items-center gap-1.5">
+                  <span class="step-badge-num bg-white !text-blue-700">2</span> 建立副本
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 1/4：建立副本',
+        phaseIndex: 0,
+        title: '等待「情緒觀察系統」選單出現',
+        desc: '按下「建立副本」後會自動開啟新的試算表分頁，請稍候約 3～5 秒。',
+        points: [
+          '上方功能列最右側會自動出現「情緒觀察系統」',
+          '出現即代表範本與腳本已成功載入'
+        ],
+        tip: '如果等超過 10 秒還沒看到選單，可以重新整理網頁一次。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-[#DDD4C7] shadow-lg overflow-hidden text-xs">
+            <div class="px-3.5 py-2.5 border-b border-gray-200 flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-[#0F9D58] text-white flex items-center justify-center font-bold text-[10px]">田</span>
+              <span class="font-semibold text-gray-800">情緒觀察紀錄_測試</span>
+              <span class="text-[11px] text-blue-700 ml-auto hidden sm:inline">等 3～5 秒會出現下方紅框選單</span>
+            </div>
+            <div class="px-3 py-2 border-b border-gray-200 flex flex-wrap items-center gap-2 text-gray-600">
+              <span>檔案</span><span>編輯</span><span>查看</span><span>插入</span><span>格式</span><span>資料</span><span>工具</span><span>擴充功能</span><span>說明</span>
+              <span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold highlight-red">情緒觀察系統</span>
+            </div>
+            <div class="p-4 bg-[#FAF6F0]">
+              <div class="bg-[#A96B44] text-white font-bold px-3 py-2 rounded-t-lg">🌿 情緒觀察紀錄系統 — 開始使用指南</div>
+              <div class="bg-white border border-t-0 border-[#E8DEC8] rounded-b-lg p-3 text-[11px] text-[#5C4B3D]">
+                歡迎！接下來我們要進入「階段 2：部署系統」，花 1 分鐘完成專屬網頁部署。
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '開啟 Apps Script 編輯器',
+        desc: '現在我們要將試算表背後的程式部署成可以隨時開啟的網頁應用程式。',
+        points: [
+          '點選上方功能列的「1. 擴充功能」',
+          '在下拉選單中點選「2. Apps Script」'
+        ],
+        tip: '點擊後會開啟一個新的瀏覽器分頁，顯示程式碼編輯畫面。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-[#DDD4C7] shadow-lg overflow-hidden text-xs">
+            <div class="px-3 py-2 border-b border-gray-200 flex items-center gap-2 text-gray-600">
+              <span>檔案</span><span>編輯</span><span>查看</span><span>工具</span>
+              <div class="px-2 py-1 rounded bg-blue-50 text-blue-800 font-bold highlight-blue flex items-center gap-1">
+                <span class="step-badge-num bg-blue-600">1</span> 擴充功能
+              </div>
+              <span>說明</span><span>情緒觀察系統</span>
+            </div>
+            <div class="p-3 bg-[#FAF6F0] min-h-[190px] flex justify-center sm:justify-start sm:pl-36">
+              <div class="bg-white w-52 rounded-lg shadow-xl border border-gray-200 py-1.5 text-gray-700 h-fit">
+                <div class="px-3 py-1.5 text-gray-400">🧩 外掛程式</div>
+                <div class="px-3 py-1.5 text-gray-400">▶️ 巨集</div>
+                <div class="px-3 py-1.5 mx-1 rounded bg-blue-50 text-blue-800 font-bold highlight-blue flex items-center justify-between">
+                  <span>✨ Apps Script</span>
+                  <span class="step-badge-num bg-blue-600">2</span>
+                </div>
+                <div class="px-3 py-1.5 text-gray-400">▾ AppSheet</div>
+                <div class="px-3 py-1.5 text-gray-400">📊 數據分析</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '新增部署作業',
+        desc: '進入「Apps Script（情緒觀察紀錄_v2）」頁面後，點選右上角開始部署。',
+        points: [
+          '點選右上角藍色按鈕「1. 部署」',
+          '在下拉選單中點選「2. 新增部署作業」'
+        ],
+        tip: '程式碼完全不用修改，直接點選右上角的「部署」即可。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-[#DDD4C7] shadow-lg overflow-hidden text-xs">
+            <div class="px-3.5 py-2.5 border-b border-gray-200 flex items-center justify-between bg-[#F8F9FA]">
+              <div class="flex items-center gap-2 font-bold text-gray-700">
+                <span class="text-blue-600">&lt;/&gt;</span> Apps Script・情緒觀察紀錄_v2
+              </div>
+              <div class="relative">
+                <div class="px-3 py-1.5 rounded bg-blue-600 text-white font-bold highlight-red flex items-center gap-1.5">
+                  <span class="step-badge-num bg-red-600">1</span> 部署 ▾
+                </div>
+                <div class="absolute right-0 mt-1.5 w-40 bg-white rounded-lg shadow-xl border border-gray-200 py-1.5 z-10 text-gray-700">
+                  <div class="px-3 py-1.5 mx-1 rounded bg-red-50 text-red-700 font-bold highlight-red flex items-center justify-between">
+                    <span>新增部署作業</span>
+                    <span class="step-badge-num bg-red-600">2</span>
+                  </div>
+                  <div class="px-3 py-1.5 text-gray-400">管理部署作業</div>
+                  <div class="px-3 py-1.5 text-gray-400">測試部署作業</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 bg-[#FAFAFA] font-mono text-[10px] text-gray-500 leading-relaxed min-h-[160px]">
+              <div class="text-purple-700">&lt;script&gt;</div>
+              <div>(function () {</div>
+              <div class="pl-3">'use strict';</div>
+              <div class="pl-3 text-blue-700">const STORAGE_KEYS = {</div>
+              <div class="pl-6">OWNER_SESSION: 'mood_journal_owner_session_v1',</div>
+              <div class="pl-6">VIEW_MODE: 'mood_journal_view_mode_v2'</div>
+              <div class="pl-3">};</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '設定類型與存取權限',
+        desc: '在「新增部署作業」視窗中，請依照以下三個關鍵設定操作：',
+        points: [
+          '「1. 選取類型」選擇「網頁應用程式」',
+          '「2. 執行身分」選擇「我（您的 Google 帳號）」',
+          '「3. 誰可以存取」選擇「所有人」，最後點選「部署」'
+        ],
+        tip: '選「所有人」只是讓手機免登入 Google 也能開啟網址，系統本身仍受您自訂的登入密碼保護。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden text-xs">
+            <div class="px-4 py-3 border-b border-gray-200 font-bold text-gray-800 text-sm">新增部署作業</div>
+            <div class="grid grid-cols-12 min-h-[210px]">
+              <div class="col-span-4 border-r border-gray-200 p-3 bg-gray-50 space-y-2">
+                <div class="text-[11px] text-gray-500 font-medium flex justify-between">選取類型 <span>⚙</span></div>
+                <div class="px-2 py-1.5 rounded bg-red-50 text-red-700 font-bold highlight-red flex items-center gap-1">
+                  <span class="step-badge-num bg-red-600">1</span> 網頁應用程式
+                </div>
+              </div>
+              <div class="col-span-8 p-3.5 space-y-3">
+                <div>
+                  <div class="text-[11px] text-gray-500 mb-1">執行身分</div>
+                  <div class="px-2.5 py-1.5 rounded border border-gray-300 highlight-red flex items-center justify-between font-medium text-gray-800">
+                    <span>我（您的 Gmail）</span>
+                    <span class="step-badge-num bg-red-600">2</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-gray-500 mb-1">誰可以存取</div>
+                  <div class="px-2.5 py-1.5 rounded border border-gray-300 highlight-red flex items-center justify-between font-medium text-gray-800">
+                    <span>所有人</span>
+                    <span class="step-badge-num bg-red-600">3</span>
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <span class="px-3 py-1.5 rounded-full text-gray-500">取消</span>
+                  <span class="px-4 py-1.5 rounded-full bg-blue-600 text-white font-bold">部署</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '授予資料存取權',
+        desc: '系統需要獲得您的同意，才能把情緒紀錄寫入您自己的 Google 試算表與雲端硬碟。',
+        points: [
+          '在提示視窗中，點選藍色按鈕「授予存取權」'
+        ],
+        tip: '接下來的幾個英文視窗都是 Google 的標準安全授權流程，安心照著點即可。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-xl p-6 text-xs space-y-4 max-w-sm mx-auto">
+            <div class="text-base font-bold text-gray-800">新增部署作業</div>
+            <p class="text-gray-600 text-sm">網頁應用程式要求您授予資料存取權。</p>
+            <div class="pt-1">
+              <div class="inline-flex px-5 py-2.5 rounded-full bg-blue-600 text-white font-bold highlight-red">
+                授予存取權
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-6 border-t border-gray-100">
+              <span class="px-3 py-1 rounded-full text-gray-500">取消</span>
+              <span class="px-3 py-1 rounded-full bg-gray-100 text-gray-400">完成</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '略過未驗證警告畫面',
+        desc: '因為這是複製到您自己帳號底下的個人腳本，Google 會顯示未驗證警告。',
+        points: [
+          '不用點選藍色的「Back to safety」',
+          '請點選紅框處的文字連結「Go to 情緒觀察紀錄_v2 (unsafe)」'
+        ],
+        tip: '這只是提醒您確認程式來源是自己信任的，點選 Go to... 即可繼續授權。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-xl p-5 text-xs max-w-sm mx-auto space-y-3">
+            <div class="text-red-600 text-2xl font-bold">⚠</div>
+            <div class="text-base font-bold text-gray-900">Google hasn't verified this app</div>
+            <p class="text-gray-600 leading-relaxed">
+              此應用程式要求存取您 Google 帳號中的資訊。請在確認信任開發者後再繼續。
+            </p>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-red-900 space-y-1.5">
+              <div class="text-[11px]">Continue only if you understand the risks.</div>
+              <div class="inline-block underline font-bold text-red-700 highlight-red px-2 py-1 rounded bg-white">
+                Go to 情緒觀察紀錄_v2 (unsafe)
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <span class="px-4 py-1.5 rounded-full bg-blue-600 text-white font-semibold opacity-60">Back to safety</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '確認要使用的 Google 帳號',
+        desc: 'Google 會請您再次確認要授權哪一個帳號來執行情緒觀察紀錄系統。',
+        points: [
+          '確認中間顯示的 Gmail 信箱是您本人要使用的帳號',
+          '點選右下角「Continue」'
+        ],
+        tip: '如果您有多個 Google 帳號，請務必確認上方下拉選單選對帳號。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-xl p-5 text-xs max-w-sm mx-auto space-y-3.5">
+            <div class="flex items-center gap-1.5 text-gray-600 font-medium">
+              <span class="font-bold text-blue-600">G</span> Sign in with Google
+            </div>
+            <div class="text-base font-bold text-gray-900">Sign in to 情緒觀察紀錄_v2</div>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-300 bg-gray-50 text-gray-700 font-medium">
+              <span class="w-4 h-4 rounded-full bg-[#A96B44] text-white flex items-center justify-center text-[9px]">我</span>
+              your.email@gmail.com ▾
+            </div>
+            <div class="text-[11px] text-blue-700 font-semibold">↑ 請確認您要使用的 Google 帳號</div>
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-gray-100">
+              <div class="py-2 rounded-full border border-gray-300 text-center text-gray-600 font-medium">Cancel</div>
+              <div class="py-2 rounded-full border-2 border-red-600 text-center text-blue-700 font-bold highlight-red">Continue</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '全選權限並繼續',
+        desc: '勾選系統運作所需的所有 Google 權限（雲端硬碟儲存圖片、試算表讀寫紀錄）。',
+        points: [
+          '勾選最上方的「1. Select all」（全部權限）',
+          '點選右下角「2. Continue」'
+        ],
+        tip: '一定要勾選 Select all，否則系統將無法正確建立資料表或上傳滋養時刻圖片。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-xl p-5 text-xs max-w-sm mx-auto space-y-3">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded bg-red-50 highlight-red font-bold text-gray-800">
+              <span class="w-4 h-4 border-2 border-blue-600 rounded bg-blue-600 text-white flex items-center justify-center text-[10px]">✓</span>
+              <span>Select all</span>
+              <span class="step-badge-num bg-red-600">1</span>
+            </div>
+            <div class="space-y-2.5 text-[11px] text-gray-600 pl-1">
+              <div class="flex items-start gap-2">
+                <span class="text-green-600 font-bold">▲</span>
+                <span>See, edit, create, and delete your Google Drive files.</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-blue-600 font-bold">●</span>
+                <span>See, edit, create, and delete your Google Sheets spreadsheets.</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-blue-500 font-bold">📄</span>
+                <span>Display and run third-party web content inside Google applications.</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-gray-100">
+              <div class="py-2 rounded-full border border-gray-300 text-center text-gray-600 font-medium">Cancel</div>
+              <div class="py-2 rounded-full highlight-red text-center text-blue-700 font-bold flex items-center justify-center gap-1">
+                Continue <span class="step-badge-num bg-red-600">2</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 2/4：部署系統',
+        phaseIndex: 1,
+        title: '部署成功！複製專屬網址',
+        desc: '看到「已成功更新部署作業」就代表核心安裝完成了！',
+        points: [
+          '找到紅框內「網頁應用程式」底下的網址（以 /exec 結尾）',
+          '點選「複製」把網址存起來',
+          '最後點選右下角藍色「完成」'
+        ],
+        tip: '您可以把這個專屬網址直接貼在瀏覽器分頁開啟，進入下一步設定密碼。',
+        mockup: () => `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-xl p-5 text-xs space-y-3.5 max-w-md mx-auto">
+            <div class="text-base font-bold text-gray-800">新增部署作業</div>
+            <div class="text-green-700 font-medium bg-green-50 px-3 py-1.5 rounded-lg inline-block">
+              ✓ 已成功更新部署作業。
+            </div>
+            <div class="space-y-1 text-gray-500">
+              <div class="font-bold text-gray-700">部署作業 ID</div>
+              <div class="font-mono text-[10px] truncate">AKfycbxS8MqKZXso0itoxUZ48HfY16dv34cw3vQ...</div>
+            </div>
+            <div class="p-3 rounded-xl border-2 border-red-600 bg-red-50/40 highlight-red space-y-1.5">
+              <div class="font-bold text-gray-800">網頁應用程式・網址</div>
+              <div class="text-blue-700 font-mono text-[10px] break-all">
+                https://script.google.com/macros/s/AKfycbx.../exec
+              </div>
+              <div class="inline-flex items-center gap-1 text-blue-700 font-bold pt-1">
+                📋 複製
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <span class="px-5 py-1.5 rounded-full bg-blue-600 text-white font-bold">完成</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 3/4：設定密碼',
+        phaseIndex: 2,
+        title: '第一次登入請設定密碼',
+        desc: '開啟剛剛複製的 `/exec` 網址，進入「歡迎使用情緒觀察日記」畫面，設定您的個人密碼。',
+        points: [
+          '「1. 設定登入密碼」輸入至少 4 碼',
+          '「2. 再次輸入密碼確認」',
+          '點擊「3. 完成設定並進入」'
+        ],
+        tip: '如果未來忘記密碼，隨時可以回到 Google 試算表上方選單「情緒觀察系統 → 重設擁有者登入密碼」。',
+        mockup: () => `
+          <div class="bg-[#FAF6F0] p-4 rounded-2xl flex items-center justify-center">
+            <div class="bg-white rounded-3xl border border-[#E8DEC8] shadow-xl p-5 w-full max-w-xs text-center space-y-3">
+              <div class="text-2xl">🌿</div>
+              <div class="text-base font-bold text-[#3D2E22]">歡迎使用情緒觀察日記</div>
+              <p class="text-[11px] text-[#786555]">這是您的個人專屬空間。請先設定一組登入密碼，系統將自動建立四區 77 個情緒詞彙。</p>
+              <div class="text-left space-y-2 pt-1 text-xs">
+                <div class="px-3 py-2 rounded-xl border border-[#DDD4C7] text-[#786555] flex justify-between">
+                  <span>請輸入您的密碼</span>
+                  <span class="step-badge-num bg-blue-600">1</span>
+                </div>
+                <div class="px-3 py-2 rounded-xl border border-[#DDD4C7] text-[#786555] flex justify-between">
+                  <span>請再輸入一次密碼</span>
+                  <span class="step-badge-num bg-blue-600">2</span>
+                </div>
+                <div class="py-2.5 rounded-xl bg-[#A96B44] text-white font-bold text-center highlight-blue flex items-center justify-center gap-2">
+                  完成設定並進入
+                  <span class="step-badge-num bg-blue-600">3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 3/4：設定密碼',
+        phaseIndex: 2,
+        title: '進入主畫面，點選「手機使用」',
+        desc: '設定完成後即可看見完整的情緒觀察日記介面，包含紅、藍、綠、黃四區共 77 個情緒詞彙。',
+        points: [
+          '在電腦上可立即新增紀錄與檢視過往紀錄',
+          '想在手機上使用，請點選右上角藍框的「手機使用」按鈕'
+        ],
+        tip: '您可以依照當下感受自由複選情緒詞彙，也可以自行新增專屬詞彙。',
+        mockup: () => `
+          <div class="bg-[#FAF6F0] rounded-2xl border border-[#E8DEC8] shadow-lg overflow-hidden text-xs">
+            <div class="bg-white px-4 py-3 border-b border-[#E8DEC8] flex items-center justify-between gap-2">
+              <div class="font-bold text-[#3D2E22] flex items-center gap-1.5"><span>🌿</span> 情緒觀察日記</div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-white text-[#3D2E22] font-bold highlight-blue">📱 手機使用</span>
+                <span class="px-2 py-1 rounded-lg border border-[#E8DEC8] text-[#786555] hidden sm:inline">重新整理</span>
+                <span class="px-2 py-1 rounded-lg border border-[#E8DEC8] text-[#786555] hidden sm:inline">登出</span>
+              </div>
+            </div>
+            <div class="p-3.5 space-y-2.5">
+              <div class="font-bold text-[#3D2E22]">寫下一筆情緒觀察</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-white p-2 rounded-xl border-2 border-[#E05A5A]">
+                  <div class="text-[10px] font-bold text-[#A82626] mb-1">● 紅區－低愉悅高活力</div>
+                  <div class="flex flex-wrap gap-1 text-[9px] text-white">
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#E05A5A]">憤怒</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#E05A5A]">焦慮</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#E05A5A]">緊張</span>
+                  </div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border-2 border-[#4E8CC9]">
+                  <div class="text-[10px] font-bold text-[#1E548B] mb-1">● 藍區－低愉悅低活力</div>
+                  <div class="flex flex-wrap gap-1 text-[9px] text-white">
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#4E8CC9]">疲累</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#4E8CC9]">難過</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#4E8CC9]">低落</span>
+                  </div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border-2 border-[#4DA674]">
+                  <div class="text-[10px] font-bold text-[#21633E] mb-1">● 綠區－高愉悅低活力</div>
+                  <div class="flex flex-wrap gap-1 text-[9px] text-white">
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#4DA674]">平靜</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#4DA674]">放鬆</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#4DA674]">滿足</span>
+                  </div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border-2 border-[#E6A817]">
+                  <div class="text-[10px] font-bold text-[#825B00] mb-1">● 黃區－高愉悅高活力</div>
+                  <div class="flex flex-wrap gap-1 text-[9px] text-white">
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#E6A817]">愉悅</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#E6A817]">興奮</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#E6A817]">有動力</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 3/4：設定密碼',
+        phaseIndex: 2,
+        title: '用手機開啟網頁的兩種方法',
+        desc: '在「在手機上使用情緒觀察日記」彈出視窗中，您可以選擇最順手的方式把網址傳到手機。',
+        points: [
+          '方法 1：用手機相機直接掃描 QR Code 開啟',
+          '方法 2：點選「複製專屬網址」，貼到自己的 LINE'
+        ],
+        tip: 'QR Code 完全在您的電腦本機產生，絕不外洩網址給第三方。',
+        mockup: () => `
+          <div class="bg-white rounded-3xl border border-[#E8DEC8] shadow-xl p-5 max-w-xs mx-auto text-center space-y-3 text-xs">
+            <div class="font-bold text-[#3D2E22] text-sm">📱 在手機上使用情緒觀察日記</div>
+            <div class="border border-[#E8DEC8] rounded-2xl p-4 bg-[#FAF6F0]">
+              <div class="text-[11px] font-bold text-blue-700 mb-2">方法 1：用手機相機掃描</div>
+              <!-- 簡易 QR SVG -->
+              <svg class="w-28 h-28 mx-auto text-[#3D2E22]" viewBox="0 0 100 100" fill="currentColor">
+                <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5"/>
+                <rect x="13" y="13" width="12" height="12"/>
+                <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5"/>
+                <rect x="75" y="13" width="12" height="12"/>
+                <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5"/>
+                <rect x="13" y="75" width="12" height="12"/>
+                <rect x="42" y="10" width="8" height="8"/><rect x="42" y="26" width="8" height="8"/>
+                <rect x="42" y="42" width="16" height="16"/><rect x="66" y="42" width="10" height="10"/>
+                <rect x="12" y="44" width="12" height="8"/><rect x="42" y="68" width="8" height="14"/>
+                <rect x="62" y="66" width="14" height="8"/><rect x="78" y="78" width="12" height="12"/>
+              </svg>
+            </div>
+            <div class="py-2.5 rounded-xl bg-[#A96B44] text-white font-bold">
+              方法 2：複製專屬網址（貼給 LINE）
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#EEF6F1] text-[#2B6342] text-left text-[11px] border border-[#CDE6D6]">
+              📌 接著將網頁加入手機主畫面，像 App 一樣秒開！
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 4/4：手機安裝',
+        phaseIndex: 3,
+        title: '【Chrome 範例】點選底部「分享」',
+        desc: '在手機瀏覽器開啟您的專屬網址後，我們要把它建立成手機桌面的捷徑圖示。',
+        points: [
+          '點選底部網址列左側紅圈處的「分享」圖示（方框向上箭頭）'
+        ],
+        tip: 'Android 的 Chrome 則是點選右上角「⋮」選單，裡面也會有「加到主畫面」。',
+        mockup: () => `
+          <div class="w-56 mx-auto bg-white rounded-[2rem] border-4 border-[#3D2E22] shadow-2xl overflow-hidden text-xs">
+            <div class="px-4 py-2 text-[10px] font-bold flex justify-between text-gray-800">
+              <span>11:01</span><span>📶 🔋</span>
+            </div>
+            <div class="p-3 bg-[#FAF6F0] space-y-2.5 min-h-[210px]">
+              <div class="font-bold text-[#3D2E22]">🌿 情緒觀察日記</div>
+              <div class="bg-white rounded-xl p-2.5 border border-[#E8DEC8] space-y-1.5">
+                <div class="text-[11px] font-bold">寫下一筆情緒觀察</div>
+                <div class="h-6 rounded bg-[#FAF6F0] border border-[#E8DEC8]"></div>
+                <div class="text-[10px] text-[#786555]">情緒（可多選）</div>
+                <div class="flex gap-1">
+                  <span class="px-2 py-0.5 rounded-full bg-[#E05A5A] text-white text-[9px]">焦慮</span>
+                  <span class="px-2 py-0.5 rounded-full bg-[#4DA674] text-white text-[9px]">平靜</span>
+                </div>
+              </div>
+            </div>
+            <div class="bg-gray-100 px-3 py-2.5 border-t border-gray-200 flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center font-bold text-gray-700 highlight-red">
+                ⇪
+              </div>
+              <div class="flex-1 bg-white rounded-full px-3 py-1 text-center text-[10px] text-gray-500">
+                script.google.com
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 4/4：手機安裝',
+        phaseIndex: 3,
+        title: '在選單中點選「加入主畫面」',
+        desc: '分享選單展開後，請稍微往下滑動，找到建立桌面圖示的選項。',
+        points: [
+          '在清單中找到並點選紅圈處的「＋ 加入主畫面」'
+        ],
+        tip: '如果沒立刻看到，可以繼續往下滑動更多選項。',
+        mockup: () => `
+          <div class="w-56 mx-auto bg-[#262629] text-white rounded-[2rem] border-4 border-[#3D2E22] shadow-2xl overflow-hidden text-xs p-3.5 space-y-3">
+            <div class="flex items-center gap-2.5 pb-2 border-b border-white/10">
+              <div class="w-8 h-10 rounded bg-[#FAF6F0] text-[#3D2E22] flex items-center justify-center text-[10px] font-bold">🌿</div>
+              <div>
+                <div class="font-bold text-[11px]">情緒觀察紀錄系統</div>
+                <div class="text-[9px] text-gray-400">script.google.com</div>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-[11px]">
+              <div class="px-3 py-1.5 rounded-lg bg-white/10">☆ 加入書籤</div>
+              <div class="px-3 py-1.5 rounded-lg bg-white/10">⊞ 建立 QR code</div>
+              <div class="px-3 py-2 rounded-lg bg-white/20 font-bold highlight-red flex items-center gap-2">
+                <span>⊞</span> 加入主畫面
+              </div>
+              <div class="px-3 py-1.5 rounded-lg bg-white/10 text-gray-300">↗ 在 Safari 中打開</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 4/4：手機安裝',
+        phaseIndex: 3,
+        title: '確認名稱並點選「加入」',
+        desc: '最後確認捷徑名稱與顯示模式，就可以把系統加到手機桌面囉！',
+        points: [
+          '名稱可保留為「情緒觀察紀錄系統」或自行縮短',
+          '建議開啟「打開為網頁 App」',
+          '點選右上角紅圈處的「加入」'
+        ],
+        tip: '開啟「打開為網頁 App」後，從桌面點開會是乾淨的全螢幕模式，沒有瀏覽器網址列干擾。',
+        mockup: () => `
+          <div class="w-56 mx-auto bg-[#1C1C1E] text-white rounded-[2rem] border-4 border-[#3D2E22] shadow-2xl overflow-hidden text-xs p-3.5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center text-[10px]">✕</span>
+              <span class="font-bold text-[11px]">加入主畫面</span>
+              <span class="px-2.5 py-1 rounded-full bg-blue-400 text-[#1C1C1E] font-bold text-[10px] highlight-red">加入</span>
+            </div>
+            <div class="bg-[#2C2C2E] rounded-xl p-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-[#3A3A3C] flex items-center justify-center font-bold text-base">情</div>
+              <div class="truncate">
+                <div class="font-semibold text-[11px]">情緒觀察紀錄系統</div>
+                <div class="text-[9px] text-gray-400">script.google.com/macros/s/...</div>
+              </div>
+            </div>
+            <div class="bg-[#2C2C2E] rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+              <span>打開為網頁 App</span>
+              <span class="w-8 h-4.5 rounded-full bg-green-500 flex items-center justify-end p-0.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
+              </span>
+            </div>
+            <div class="text-center text-[10px] text-gray-400 pt-2">
+              在主畫面加入圖示，讓你隨時秒開紀錄
+            </div>
+          </div>
+        `
+      },
+      {
+        phase: '階段 4/4：手機安裝',
+        phaseIndex: 3,
+        title: '🎉 完成安裝！開始紀錄情緒',
+        desc: '恭喜您！回到手機主畫面，就能看到「情 — 情緒觀察紀錄系統」的專屬圖示。',
+        points: [
+          '點開圖示輸入您剛剛設定的密碼，即可隨時記錄當下感受',
+          '所有資料都會安全同步回您個人的 Google 試算表'
+        ],
+        tip: '如果喜歡這份教學，歡迎點選右下角「重頭開始」隨時回來查閱任何一步驟。',
+        mockup: () => `
+          <div class="w-56 mx-auto rounded-[2rem] border-4 border-[#3D2E22] shadow-2xl overflow-hidden text-white p-5 flex flex-col justify-between min-h-[290px]" style="background: linear-gradient(135deg, #3b5998 0%, #8b5a2b 55%, #b85d43 100%);">
+            <div class="flex justify-between text-[10px] font-bold">
+              <span>11:02</span><span>📶 🔋</span>
+            </div>
+            <div class="my-auto flex flex-col items-start pl-1">
+              <div class="flex flex-col items-center gap-1.5 p-2 rounded-2xl highlight-red bg-white/10 backdrop-blur-xs">
+                <div class="w-14 h-14 rounded-2xl bg-[#2A2A2C] flex items-center justify-center text-2xl font-bold shadow-lg">
+                  情
+                </div>
+                <span class="text-[10px] font-semibold drop-shadow">情緒觀察紀錄系統</span>
+              </div>
+              <div class="mt-4 bg-white/95 text-[#3D2E22] text-[11px] font-bold px-3 py-1.5 rounded-full shadow">
+                ✓ 安裝完成！隨時點開即用
+              </div>
+            </div>
+            <div class="bg-white/25 backdrop-blur-md rounded-2xl p-2 flex justify-around text-base">
+              <span>📞</span><span>💬</span><span>🌐</span><span>▶️</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentIndex = 0;
+    let autoPlayTimer = null;
+
+    const slideCard = document.getElementById('slideCard');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const screenshotBadge = document.getElementById('screenshotBadge');
+    const stepTitle = document.getElementById('stepTitle');
+    const stepDesc = document.getElementById('stepDesc');
+    const stepPoints = document.getElementById('stepPoints');
+    const extraAction = document.getElementById('extraAction');
+    const tipText = document.getElementById('tipText');
+    const mockupContainer = document.getElementById('mockupContainer');
+    const progressBar = document.getElementById('progressBar');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const playToggleBtn = document.getElementById('playToggleBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playLabel = document.getElementById('playLabel');
+    const restartBtn = document.getElementById('restartBtn');
+    const overviewBtn = document.getElementById('overviewBtn');
+    const overviewModal = document.getElementById('overviewModal');
+    const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function copyTemplateUrl() {
+      const tempInput = document.createElement('input');
+      tempInput.value = TEMPLATE_URL;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('已複製 Google 試算表範本連結！');
+    }
+
+    function renderSlide(index) {
+      const slide = slides[index];
+      phaseBadge.textContent = slide.phase;
+      screenshotBadge.textContent = `對應截圖 #${String(index + 1).padStart(2, '0')}`;
+      stepTitle.textContent = slide.title;
+      stepDesc.textContent = slide.desc;
+
+      stepPoints.innerHTML = slide.points.map((pt, i) => `
+        <li class="flex items-start gap-2.5">
+          <span class="step-badge-num bg-[#A96B44] mt-0.5">${i + 1}</span>
+          <span>${pt}</span>
+        </li>
+      `).join('');
+
+      if (slide.hasLinkAction) {
+        extraAction.innerHTML = `
+          <div class="flex flex-wrap gap-2">
+            <a href="${TEMPLATE_URL}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4DA674] hover:bg-[#3e8c60] text-white text-xs sm:text-sm font-semibold transition-colors">
+              ↗ 開啟試算表範本
+            </a>
+            <button type="button" onclick="copyTemplateUrl()"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#F0E5D5] text-[#3D2E22] text-xs sm:text-sm font-semibold transition-colors">
+              📋 複製連結
+            </button>
+          </div>
+        `;
+      } else {
+        extraAction.innerHTML = '';
+      }
+
+      tipText.textContent = slide.tip;
+
+      // 重新觸發右側示意圖動畫
+      mockupContainer.classList.remove('slide-animate');
+      void mockupContainer.offsetWidth;
+      mockupContainer.innerHTML = slide.mockup();
+      mockupContainer.classList.add('slide-animate');
+
+      // 更新進度與頁碼
+      const pct = ((index + 1) / slides.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      pageIndicator.textContent = `${String(index + 1).padStart(2, '0')} / ${slides.length}`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === slides.length - 1;
+      nextBtn.textContent = index === slides.length - 1 ? '已完成教學 ✓' : '下一步 →';
+
+      // 更新上方階段標籤樣式
+      document.querySelectorAll('.phase-btn').forEach((btn, idx) => {
+        if (idx === slide.phaseIndex) {
+          btn.classList.add('bg-[#A96B44]', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-[#6B5645]', 'hover:bg-[#EFE5D7]');
+        } else {
+          btn.classList.remove('bg-[#A96B44]', 'text-white', 'shadow-sm');
+          btn.classList.add('text-[#6B5645]', 'hover:bg-[#EFE5D7]');
+        }
+      });
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      playIcon.textContent = '▶';
+      playLabel.textContent = '自動導覽';
+    }
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) {
+        stopAutoPlay();
+      } else {
+        playIcon.textContent = '⏸';
+        playLabel.textContent = '暫停中';
+        autoPlayTimer = setInterval(() => {
+          if (currentIndex < slides.length - 1) {
+            currentIndex++;
+            renderSlide(currentIndex);
+          } else {
+            stopAutoPlay();
+          }
+        }, 4500);
+      }
+    }
+
+    function renderOverviewGrid() {
+      overviewGrid.innerHTML = slides.map((s, i) => `
+        <button data-index="${i}" class="overview-item text-left p-3.5 rounded-2xl border transition-all ${i === currentIndex ? 'bg-[#F3ECE1] border-[#A96B44] ring-1 ring-[#A96B44]' : 'bg-white border-[#E8DEC8] hover:border-[#A96B44]'}">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-bold text-[#A96B44]">步驟 ${String(i + 1).padStart(2, '0')}</span>
+            <span class="text-[#786555]">${s.phase.split('：')[1]}</span>
+          </div>
+          <div class="text-sm font-bold text-[#3D2E22] line-clamp-1">${s.title}</div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.overview-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentIndex = Number(btn.dataset.index);
+          renderSlide(currentIndex);
+          overviewModal.classList.add('hidden');
+          overviewModal.classList.remove('flex');
+          stopAutoPlay();
+        });
+      });
+    }
+
+    // 事件綁定
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide(currentIndex);
+        stopAutoPlay();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < slides.length - 1) {
+        currentIndex++;
+        renderSlide(currentIndex);
+        stopAutoPlay();
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      currentIndex = 0;
+      renderSlide(currentIndex);
+      stopAutoPlay();
+    });
+
+    playToggleBtn.addEventListener('click', toggleAutoPlay);
+
+    document.querySelectorAll('.phase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentIndex = Number(btn.dataset.goto);
+        renderSlide(currentIndex);
+        stopAutoPlay();
+      });
+    });
+
+    overviewBtn.addEventListener('click', () => {
+      renderOverviewGrid();
+      overviewModal.classList.remove('hidden');
+      overviewModal.classList.add('flex');
+    });
+
+    closeOverviewBtn.addEventListener('click', () => {
+      overviewModal.classList.add('hidden');
+      overviewModal.classList.remove('flex');
+    });
+
+    overviewModal.addEventListener('click', (e) => {
+      if (e.target === overviewModal) {
+        overviewModal.classList.add('hidden');
+        overviewModal.classList.remove('flex');
+      }
+    });
+
+    // 鍵盤操作支援
+    document.addEventListener('keydown', (e) => {
+      if (!overviewModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          overviewModal.classList.add('hidden');
+          overviewModal.classList.remove('flex');
+        }
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        if (currentIndex < slides.length - 1) {
+          currentIndex++;
+          renderSlide(currentIndex);
+          stopAutoPlay();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderSlide(currentIndex);
+          stopAutoPlay();
+        }
+      }
+    });
+
+    // 初始化
+    renderSlide(0);
+  </script>
+</body>
+</html>

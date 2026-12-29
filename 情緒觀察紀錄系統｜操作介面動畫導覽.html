@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情緒觀察紀錄系統｜操作介面動畫導覽</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-main: #F4F8FB;
+      --bg-soft: #EBF3F9;
+      --primary: #3B82B6;
+      --primary-deep: #2563EB;
+      --accent: #E07A5F;
+      --emo-red: #E06C65;
+      --emo-blue: #5A9BD4;
+      --emo-green: #5BA87E;
+      --emo-yellow: #E5B23E;
+      --ui-cream: #FAF7F2;
+      --ui-brown: #B46A46;
+      --ui-brown-dark: #9B5636;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-main) 0%, var(--bg-soft) 100%);
+      color: #1E293B;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 16:9 舞台容器 */
+    .stage-wrapper {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-height: calc(100vh - 205px);
+      position: relative;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(30, 58, 95, 0.12), 0 4px 12px rgba(30, 58, 95, 0.06);
+      border: 1px solid rgba(59, 130, 182, 0.18);
+      overflow: hidden;
+    }
+
+    /* 簡報模式放大舞台 */
+    body.presentation-mode .stage-wrapper {
+      max-height: calc(100vh - 110px);
+    }
+    body.presentation-mode .hide-in-present {
+      display: none !important;
+    }
+
+    /* 場景轉場動畫 */
+    .slide-enter {
+      animation: slideFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* 動態藍色焦點框 (Pulsing Spotlight) */
+    .spotlight-box {
+      position: relative;
+      border-radius: 12px;
+      box-shadow: 0 0 0 2.5px #2563EB, 0 0 0 6px rgba(37, 99, 235, 0.16);
+      animation: spotlightPulse 2s ease-in-out infinite;
+    }
+    @keyframes spotlightPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2.5px #2563EB, 0 0 0 6px rgba(37, 99, 235, 0.16);
+      }
+      50% {
+        box-shadow: 0 0 0 3px #3B82B6, 0 0 0 11px rgba(59, 130, 182, 0.28);
+      }
+    }
+
+    /* 浮動標註泡泡 (Animated Callout) */
+    .callout-bubble {
+      background: linear-gradient(135deg, #2563EB, #3B82B6);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      white-space: nowrap;
+      animation: calloutFloat 2.4s ease-in-out infinite;
+      z-index: 30;
+    }
+    @keyframes calloutFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* 箭頭擺動動畫 */
+    .bounce-arrow {
+      animation: arrowBounce 1.4s ease-in-out infinite;
+    }
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* 彈窗柔和放大 */
+    .pop-in {
+      animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* 自訂捲軸 */
+    .nice-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 182, 0.3);
+      border-radius: 9999px;
+    }
+    .nice-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* 擬真系統背景色 */
+    .mock-bg {
+      background: linear-gradient(180deg, #FDFBF7 0%, #F7F1E7 100%);
+      color: #3B332B;
+    }
+    .btn-terracotta {
+      background-color: var(--ui-brown);
+      color: #ffffff;
+    }
+    .btn-terracotta:hover {
+      background-color: var(--ui-brown-dark);
+    }
+
+    /* 進度條步驟圓點 */
+    .step-dot {
+      transition: all 0.2s ease;
+    }
+    .step-dot:hover {
+      transform: scale(1.35);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部標題與章節快速跳轉列 -->
+  <header class="w-full px-4 sm:px-6 pt-3 pb-2 hide-in-present">
+    <div class="max-w-[1440px] mx-auto flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3B82B6] to-[#2563EB] text-white flex items-center justify-center shadow-sm">
+            <!-- 葉子圖示 SVG -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">情緒觀察紀錄系統｜操作介面動畫導覽</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500">14 個步驟擬真介面教學 • 支援自動播放、鍵盤切換與章節跳轉</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="toggleSidebarBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#3B82B6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="15" y1="3" x2="15" y2="21"></line>
+            </svg>
+            <span id="toggleSidebarLabel">隱藏解說旁白</span>
+          </button>
+          <button id="presentBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82B6] text-white hover:bg-[#2563EB] shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+            <span>簡報模式／全螢幕</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 五大單元章節快速跳轉 -->
+      <nav id="chapterNav" class="flex flex-wrap items-center gap-1.5 bg-white/80 backdrop-blur border border-[#3B82B6]/15 rounded-xl p-1.5 shadow-sm"></nav>
+    </div>
+  </header>
+
+  <!-- 中央主內容區：16:9 簡報舞台 + 右側解說旁白 -->
+  <main class="flex-1 w-full px-4 sm:px-6 py-2 flex items-center justify-center">
+    <div class="max-w-[1440px] w-full flex flex-col lg:flex-row gap-4 items-stretch justify-center">
+
+      <!-- 16:9 擬真 UI 舞台 -->
+      <div class="flex-1 flex items-center justify-center min-w-0">
+        <div class="stage-wrapper" id="stageWrapper">
+          <!-- 舞台頂部細進度條（自動播放平滑跑動） -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-slate-200/70 z-40">
+            <div id="autoProgressBar" class="h-full bg-gradient-to-r from-[#3B82B6] to-[#2563EB] w-0"></div>
+          </div>
+
+          <!-- 左上角步驟徽章 -->
+          <div class="absolute top-3 left-3 z-30 flex items-center gap-2 pointer-events-none">
+            <span id="stageStepBadge" class="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[11px] font-bold tracking-wide shadow">
+              步驟 1 / 14
+            </span>
+            <span id="stageTitleBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/90 text-[#2563EB] border border-[#2563EB]/25 text-[11px] font-bold shadow-sm">
+              登入畫面
+            </span>
+          </div>
+
+          <!-- 動態渲染的擬真畫面容器 -->
+          <div id="slideViewport" class="w-full h-full mock-bg relative overflow-hidden"></div>
+        </div>
+      </div>
+
+      <!-- 右側解說旁白面板 -->
+      <aside id="narrationSidebar" class="w-full lg:w-[320px] shrink-0 bg-white rounded-2xl border border-[#3B82B6]/15 shadow-sm p-4 flex flex-col gap-3 hide-in-present">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#3B82B6]"></span>
+            <h2 class="text-sm font-bold text-slate-800">步驟解說旁白</h2>
+          </div>
+          <span id="sidebarChapterTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF3F9] text-[#3B82B6]">
+            一、登入與新增紀錄
+          </span>
+        </div>
+
+        <div>
+          <div id="sidebarStepNum" class="text-xs font-bold text-[#E07A5F] mb-1">步驟 1 / 14</div>
+          <h3 id="sidebarTitle" class="text-base font-bold text-slate-900 leading-snug">登入畫面</h3>
+        </div>
+
+        <p id="sidebarDesc" class="text-sm text-slate-600 leading-relaxed bg-[#F4F8FB] rounded-xl p-3 border border-[#3B82B6]/10">
+          開啟系統後，輸入預設密碼四個 0 即可登入，並可勾選 7 天內記住登入狀態。
+        </p>
+
+        <div class="mt-auto pt-2 border-t border-slate-100 flex flex-col gap-2">
+          <div class="text-[11px] font-bold text-slate-400 tracking-wide">本頁重點標註</div>
+          <div id="sidebarTip" class="text-xs text-[#2563EB] font-semibold bg-blue-50/80 border border-blue-100 rounded-lg px-2.5 py-2 flex items-start gap-2">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>輸入四個 0 登入</span>
+          </div>
+
+          <!-- 快速快捷鍵提示 -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400 pt-1">
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono">Space</span> 播放/暫停
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono">← →</span> 切換步驟
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 底部播放器控制列 -->
+  <footer class="w-full px-4 sm:px-6 pb-3 pt-1">
+    <div class="max-w-[1440px] mx-auto bg-white/95 backdrop-blur rounded-2xl border border-[#3B82B6]/20 shadow-sm px-4 py-2.5 flex flex-col gap-2">
+      <!-- 可點擊的步驟進度條與縮圖點 -->
+      <div class="flex items-center gap-3">
+        <span id="footerStepText" class="text-xs font-bold text-[#3B82B6] shrink-0 w-20">第 1 / 14 步</span>
+        <div class="relative flex-1 flex items-center" id="stepDotsTrack">
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="overallProgressFill" class="h-full bg-gradient-to-r from-[#3B82B6] to-[#2563EB] transition-all duration-300" style="width: 7.14%"></div>
+          </div>
+          <div id="stepDotsContainer" class="absolute inset-0 flex items-center justify-between px-0.5"></div>
+        </div>
+      </div>
+
+      <!-- 播放控制按鈕列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="prevBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            上一步
+          </button>
+
+          <button id="playPauseBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#3B82B6] text-white hover:bg-[#2563EB] shadow-sm transition flex items-center gap-1.5 min-w-[116px] justify-center">
+            <svg id="playIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            <span id="playPauseLabel">自動播放</span>
+          </button>
+
+          <button id="nextBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
+            下一步
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+
+          <button id="restartBtn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition items-center gap-1" title="從頭播放">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+            重播
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold text-slate-500 hidden sm:inline">播放速度：</span>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+            <button data-speed="7000" class="speed-btn px-2.5 py-1 rounded-md text-slate-600 transition">慢 7s</button>
+            <button data-speed="5000" class="speed-btn px-2.5 py-1 rounded-md bg-white text-[#2563EB] shadow-sm transition">正常 5s</button>
+            <button data-speed="3500" class="speed-btn px-2.5 py-1 rounded-md text-slate-600 transition">快 3.5s</button>
+          </div>
+          <button id="exitPresentBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white hover:bg-slate-700 transition">
+            離開簡報模式
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 五大單元章節定義
+    const chapters = [
+      { id: 1, label: "一、登入與新增紀錄 (1-5)", start: 0, end: 4 },
+      { id: 2, label: "二、過往紀錄與統計 (6-7)", start: 5, end: 6 },
+      { id: 3, label: "三、三種檢視與匯出 (8-11)", start: 7, end: 10 },
+      { id: 4, label: "四、滋養時刻 (12)", start: 11, end: 11 },
+      { id: 5, label: "五、分享與回饋互動 (13-14)", start: 12, end: 13 }
+    ];
+
+    // 共用擬真頁首 HTML 生成器
+    function renderMockHeader(activeTab) {
+      const tabs = [
+        { id: "new", label: "新增紀錄" },
+        { id: "history", label: "過往紀錄", badge: "53" },
+        { id: "nourish", label: "滋養時刻", badge: "0" },
+        { id: "share", label: "分享管理" }
+      ];
+      return `
+        <div class="bg-[#FDFBF7] border-b border-[#E8DFD3] px-5 pt-3 pb-0">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-[#65A30D]/15 text-[#4D7C0F] flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-bold text-[#2E261F] leading-none">情緒觀察日記</div>
+                <div class="text-[10px] text-[#8A7D70] mt-0.5">安靜地看見此刻的感受與需求</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-[#6B5E52]">
+              <span class="px-2 py-1 rounded border border-[#E2D8CB] bg-white">重新整理</span>
+              <span class="px-2 py-1 rounded border border-[#E2D8CB] bg-white">變更密碼</span>
+              <span class="px-2 py-1 rounded border border-[#E2D8CB] bg-white">登出</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            ${tabs.map(t => `
+              <div class="pb-2 border-b-2 flex items-center gap-1 ${activeTab === t.id ? 'border-[#B46A46] text-[#B46A46]' : 'border-transparent text-[#6B5E52]'}">
+                <span>${t.label}</span>
+                ${t.badge !== undefined ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === t.id ? 'bg-[#B46A46]/15 text-[#B46A46]' : 'bg-[#EFE8DF] text-[#7A6D60]'}">${t.badge}</span>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 14 個步驟完整資料與擬真 HTML 畫面
+    const slides = [
+      {
+        chapter: "一、登入與新增紀錄",
+        title: "登入畫面",
+        tip: "輸入四個 0 登入",
+        desc: "開啟系統後，輸入預設密碼四個 0 即可登入，並可勾選 7 天內記住登入狀態。",
+        render: () => `
+          <div class="w-full h-full flex items-center justify-center p-6 relative" style="background: radial-gradient(circle at top, #FFFBF3 0%, #F2E8D9 100%);">
+            <div class="w-full max-w-[340px] bg-white rounded-3xl shadow-xl border border-[#EDE3D5] p-6 flex flex-col items-center text-center relative">
+              <div class="w-11 h-11 rounded-2xl bg-[#65A30D]/15 text-[#4D7C0F] flex items-center justify-center mb-2">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/></svg>
+              </div>
+              <h2 class="text-lg font-bold text-[#2E261F]">情緒觀察日記</h2>
+              <p class="text-[11px] text-[#7D7063] mt-1 mb-4">請輸入擁有者密碼以檢視與紀錄您的觀察。</p>
+
+              <!-- 動態焦點框：密碼輸入框 + 登入鈕 -->
+              <div class="w-full spotlight-box p-3 bg-[#FFFDF9] relative text-left">
+                <div class="callout-bubble absolute -top-4 -right-2">輸入四個 0 登入</div>
+                <label class="text-[11px] font-bold text-[#4A3F35] block mb-1">登入密碼</label>
+                <div class="w-full px-3 py-2 rounded-lg border border-[#D8CCBD] bg-white flex items-center justify-between mb-2.5">
+                  <span class="text-sm font-mono font-bold tracking-[0.25em] text-[#2E261F]">0000</span>
+                  <span class="text-[11px] text-[#E06C65] font-semibold">預設密碼</span>
+                </div>
+                <label class="flex items-center gap-1.5 text-[11px] text-[#5C5147] mb-3">
+                  <span class="w-3.5 h-3.5 rounded bg-[#2563EB] text-white inline-flex items-center justify-center text-[9px] font-bold">✓</span>
+                  在此裝置記住登入狀態（7 天）
+                </label>
+                <button class="w-full py-2 rounded-lg btn-terracotta text-xs font-bold shadow">登入</button>
+              </div>
+
+              <p class="text-[10px] text-[#9A8E82] mt-3 leading-relaxed">忘記密碼？請回 Google 試算表上方選單<br>「情緒觀察系統 → 重設擁有者登入密碼」</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "一、登入與新增紀錄",
+        title: "新增紀錄｜頁籤與基本欄位",
+        tip: "先記時間、情境與情緒即可，其餘欄位隨時可補充",
+        desc: "透過上方頁籤可切換四大功能；記錄時只需先填寫日期時間、情境與情緒，其餘欄位隨時可事後補充。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            <!-- 頁籤區加上焦點 -->
+            <div class="relative">
+              ${renderMockHeader("new")}
+              <div class="spotlight-box absolute bottom-0.5 left-4 w-[310px] h-[34px] pointer-events-none"></div>
+              <div class="callout-bubble absolute top-9 left-[330px]">頁籤切換四大功能</div>
+            </div>
+
+            <div class="flex-1 p-5 flex items-center justify-center">
+              <div class="w-full max-w-[760px] bg-white rounded-2xl border border-[#EAE0D3] shadow-sm p-5 relative">
+                <div class="text-sm font-bold text-[#2E261F]">寫下一筆情緒觀察</div>
+                <div class="text-[11px] text-[#7D7063] mb-3">只需要先記下時間、情境與情緒，其餘欄位隨時可以事後補充。</div>
+
+                <div class="grid grid-cols-12 gap-3 mb-3">
+                  <div class="col-span-5">
+                    <label class="text-[11px] font-bold text-[#4A3F35] block mb-1">日期與時間 <span class="text-[#E06C65]">*</span></label>
+                    <div class="px-3 py-2 rounded-lg border border-[#D8CCBD] bg-[#FFFDF9] text-xs flex justify-between items-center">
+                      <span>2026/12/28 上午 12:27</span>
+                      <span class="text-slate-400">📅</span>
+                    </div>
+                  </div>
+                  <div class="col-span-7 relative">
+                    <div class="spotlight-box p-1.5 -m-1.5">
+                      <label class="text-[11px] font-bold text-[#4A3F35] flex justify-between mb-1">
+                        <span>情境（40 字內） <span class="text-[#E06C65]">*</span></span>
+                        <span class="text-[#9A8E82] font-normal">0 / 40</span>
+                      </label>
+                      <div class="px-3 py-2 rounded-lg border border-[#D8CCBD] bg-white text-xs text-[#9A8E82]">簡短描述剛剛發生了什麼事</div>
+                    </div>
+                    <div class="callout-bubble absolute -top-6 right-1">必填情境</div>
+                  </div>
+                </div>
+
+                <div class="relative mt-4">
+                  <div class="spotlight-box p-2 -m-2">
+                    <label class="text-[11px] font-bold text-[#4A3F35] block mb-1">情緒（可多選，也可以自建） <span class="text-[#E06C65]">*</span></label>
+                    <div class="px-3 py-2 rounded-lg border border-[#D8CCBD] bg-white text-xs text-[#9A8E82] mb-2">尚未選擇情緒，請從下方四區點選或自行新增</div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="rounded-lg border border-[#E06C65]/40 bg-[#FEF2F2]/60 p-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold text-[#C54F49] w-full">● 紅區-低愉悅高活力</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E06C65] text-white text-[10px]">緊張</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E06C65] text-white text-[10px]">焦慮</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E06C65]/80 text-white text-[10px]">憤怒</span>
+                      </div>
+                      <div class="rounded-lg border border-[#5A9BD4]/40 bg-[#EFF6FF]/60 p-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold text-[#3D7EB8] w-full">● 藍區-低愉悅低活力</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4] text-white text-[10px]">疲累</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4] text-white text-[10px]">難過</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4]/80 text-white text-[10px]">低落</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="callout-bubble absolute -top-6 left-48">可複選情緒</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "一、登入與新增紀錄",
+        title: "情緒選擇｜四區複選與自訂",
+        tip: "從四區點選複選，也可自訂詞彙並指定區域",
+        desc: "從情緒四區點選可複選多種感受；若列表中沒有適合的詞，也可自行輸入並指定區域後新增。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            ${renderMockHeader("new")}
+            <div class="flex-1 px-5 py-3 flex flex-col justify-center gap-2.5 max-w-[820px] w-full mx-auto">
+              <!-- 已選區 -->
+              <div class="spotlight-box bg-white p-2.5 border border-[#EAE0D3] flex items-center justify-between relative">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full bg-[#E06C65]/20 border border-[#E06C65] text-[#B83B35] text-xs font-bold">緊張 ×</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[#E06C65]/20 border border-[#E06C65] text-[#B83B35] text-xs font-bold">焦慮 ×</span>
+                </div>
+                <div class="callout-bubble">情緒可用點選複選</div>
+              </div>
+
+              <!-- 四宮格 -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-white rounded-xl border border-[#E06C65]/50 p-2.5">
+                  <div class="text-[11px] font-bold text-[#C54F49] mb-1.5">● 紅區－低愉悅高活力</div>
+                  <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                    <span class="px-2 py-0.5 rounded-full bg-[#E06C65] text-white">勃然大怒</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E06C65] text-white">驚慌失措</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E06C65]/90 text-white">憤怒</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E06C65]/30 text-[#8B2B26] border-2 border-[#2E261F]">✓ 緊張</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E06C65]/30 text-[#8B2B26] border-2 border-[#2E261F]">✓ 焦慮</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E06C65]/20 text-[#9B3B36]">擔心</span>
+                  </div>
+                </div>
+                <div class="bg-white rounded-xl border border-[#5A9BD4]/50 p-2.5">
+                  <div class="text-[11px] font-bold text-[#3D7EB8] mb-1.5">● 藍區－低愉悅低活力</div>
+                  <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4] text-white">厭惡</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4] text-white">失望</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4]/85 text-white">低落</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4]/80 text-white">疲累</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4]/25 text-[#2C5B85]">難過</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4]/25 text-[#2C5B85]">孤單</span>
+                  </div>
+                </div>
+                <div class="bg-white rounded-xl border border-[#5BA87E]/50 p-2.5">
+                  <div class="text-[11px] font-bold text-[#3D825D] mb-1.5">● 綠區－高愉悅低活力</div>
+                  <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E] text-white">自在</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E] text-white">知足</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E]/90 text-white">平靜</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E]/80 text-white">放鬆</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E]/25 text-[#2E6346]">安全</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E]/25 text-[#2E6346]">安詳</span>
+                  </div>
+                </div>
+                <div class="bg-white rounded-xl border border-[#E5B23E]/50 p-2.5">
+                  <div class="text-[11px] font-bold text-[#B3841E] mb-1.5">● 黃區－高愉悅高活力</div>
+                  <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E] text-white">驚喜</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E] text-white">振奮</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E]/90 text-white">開心</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E]/85 text-white">有希望</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E]/30 text-[#8A6412]">幸福</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E]/30 text-[#8A6412]">樂觀</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 自訂輸入區 -->
+              <div class="spotlight-box bg-white p-2 border border-[#EAE0D3] flex items-center gap-2 relative">
+                <div class="flex-1 px-3 py-1.5 rounded-lg border border-[#D8CCBD] text-xs font-bold text-[#2E261F]">被質疑</div>
+                <div class="px-2.5 py-1.5 rounded-lg border border-[#D8CCBD] text-xs bg-[#FFFDF9]">歸類：紅區-低愉悅高活 ▾</div>
+                <div class="px-3 py-1.5 rounded-lg bg-[#EFE8DF] border border-[#D8CCBD] text-xs font-bold text-[#4A3F35]">+ 新增並選取</div>
+                <div class="callout-bubble absolute -top-6 right-2">也可以自行輸入新增</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "一、登入與新增紀錄",
+        title: "新增紀錄｜進階覺察與儲存",
+        tip: "儲存後仍可編輯修改；點按鈕可看身體知覺參考圖",
+        desc: "可補充身體反應、想法、照顧自己的方法與內心需求。點擊儲存後，日後仍可隨時編輯修改。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            ${renderMockHeader("new")}
+            <div class="flex-1 px-6 py-4 flex flex-col justify-center max-w-[780px] w-full mx-auto gap-2.5">
+              <div>
+                <div class="flex items-center gap-2 mb-1 relative">
+                  <span class="text-xs font-bold text-[#4A3F35]">身體的反應</span>
+                  <span class="spotlight-box px-2.5 py-0.5 rounded-full bg-[#EFE0D0] text-[#8F4D2D] text-[10px] font-bold">身體知覺參考圖請點我</span>
+                  <span class="callout-bubble ml-2">點此開啟參考圖</span>
+                </div>
+                <div class="w-full h-11 rounded-lg border border-[#D8CCBD] bg-white px-3 py-2 text-[11px] text-[#9A8E82]">覺察身體有什麼感覺或變化</div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#4A3F35] mb-1">想法</div>
+                <div class="w-full h-11 rounded-lg border border-[#D8CCBD] bg-white px-3 py-2 text-[11px] text-[#9A8E82]">腦海中浮現了什麼念頭</div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#4A3F35] mb-1">立即援助的方法</div>
+                <div class="w-full h-11 rounded-lg border border-[#D8CCBD] bg-white px-3 py-2 text-[11px] text-[#9A8E82]">當下可以做些什麼來照顧自己</div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#4A3F35] mb-1">需求</div>
+                <div class="w-full h-11 rounded-lg border border-[#D8CCBD] bg-white px-3 py-2 text-[11px] text-[#9A8E82]">內心真正渴望或需要什麼</div>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1 relative">
+                <div class="callout-bubble mr-2">儲存後仍可編輯修改</div>
+                <span class="px-3.5 py-1.5 rounded-lg border border-[#D8CCBD] bg-[#F5EFE6] text-xs font-semibold text-[#5C5147]">清空重填</span>
+                <span class="spotlight-box px-4 py-1.5 rounded-lg btn-terracotta text-xs font-bold">儲存這筆觀察</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "一、登入與新增紀錄",
+        title: "身體知覺詞彙延伸參考圖",
+        tip: "不確定怎麼形容身體感覺時，可開啟此參考圖",
+        desc: "不確定怎麼形容身體感覺時，可開啟此參考圖尋找貼近的詞彙。",
+        render: () => `
+          <div class="w-full h-full bg-slate-900/60 flex items-center justify-center p-4 relative">
+            <div class="pop-in w-full max-w-[680px] bg-[#FEFCE8] rounded-3xl border-4 border-[#FDE68A] shadow-2xl p-4 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-6"></div>
+                <div class="text-center">
+                  <div class="text-xs font-extrabold text-[#2563EB] tracking-wide">SEE Learning</div>
+                  <div class="text-base font-black text-[#7C2D12]">身體知覺詞彙延伸</div>
+                </div>
+                <span class="w-6 h-6 rounded-full bg-slate-800/15 text-slate-700 flex items-center justify-center text-xs font-bold">×</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+                <div class="bg-[#FFE4E6] rounded-2xl p-2.5 border border-[#FDA4AF]">
+                  <div class="font-bold text-[#9F1239] mb-1.5">✋ 觸覺－皮膚的感覺</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${["粗粗的","刺刺的","滑滑的","麻麻的","軟軟的","冰冰的","硬硬的","暖暖的"].map(w => `<span class="px-2 py-0.5 rounded-full bg-white text-[#9F1239] font-semibold">${w}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="bg-[#DCFCE7] rounded-2xl p-2.5 border border-[#86EFAC]">
+                  <div class="font-bold text-[#166534] mb-1.5">💓 呼吸與心跳－身體的節奏</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${["快","急促","慢","平穩","深","強烈","淺","微弱","規律 / 不規律"].map(w => `<span class="px-2 py-0.5 rounded-full bg-white text-[#166534] font-semibold">${w}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="bg-[#FEF9C3] rounded-2xl p-2.5 border border-[#FDE047]">
+                  <div class="font-bold text-[#854D0E] mb-1.5">💪 肌肉與姿勢－身體的狀態</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${["緊繃","輕盈","僵硬","痠痠的","鬆軟","無力","沉重","舒展"].map(w => `<span class="px-2 py-0.5 rounded-full bg-white text-[#854D0E] font-semibold">${w}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="bg-[#DBEAFE] rounded-2xl p-2.5 border border-[#93C5FD]">
+                  <div class="font-bold text-[#1E40AF] mb-1.5">🌡 溫度與能量－身體的感受</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${["冷","發燙","涼","精神飽滿","溫","疲倦","熱","沉沉的","充滿活力"].map(w => `<span class="px-2 py-0.5 rounded-full bg-white text-[#1E40AF] font-semibold">${w}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-[#FEF3C7] rounded-xl px-3 py-2 border border-[#FCD34D] flex items-center justify-around text-[11px] font-bold text-[#78350F]">
+                <span>⭐ 小提醒：不急著判斷好或壞，先觀察：</span>
+                <span>✅ 我在哪裡感覺到？</span>
+                <span>✅ 感覺有多強？</span>
+                <span>✅ 它有什麼變化？</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "二、過往紀錄與統計",
+        title: "過往紀錄｜篩選與情緒統計圖",
+        tip: "點擊任一常出現情緒，可直接篩選紀錄",
+        desc: "支援多種篩選條件與情緒分布統計；點擊任一常出現情緒，即可直接篩選出相關紀錄。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            ${renderMockHeader("history")}
+            <div class="flex-1 p-4 flex flex-col gap-3 max-w-[880px] w-full mx-auto justify-center">
+              <!-- 篩選列 -->
+              <div class="bg-white rounded-2xl border border-[#EAE0D3] p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <div class="spotlight-box flex items-center gap-1 p-1 text-[10px] font-bold">
+                    <span class="px-2.5 py-0.5 rounded-full btn-terracotta">全部</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#F5EFE6]">近 7 天</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#F5EFE6]">近 30 天</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#F5EFE6]">本月</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] font-bold">
+                    <span class="spotlight-box px-2.5 py-1 rounded-lg border border-[#D8CCBD] bg-white">收合情緒統計</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-[#F5EFE6] text-[#6B5E52]">表格 | 卡片 | 月曆</span>
+                    <span class="px-2.5 py-1 rounded-lg border border-[#D8CCBD] bg-white">匯出 CSV</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 text-[10px]">
+                  <span class="px-2.5 py-1 rounded-lg border border-[#D8CCBD] bg-[#FFFDF9]">開始日期</span>
+                  <span class="px-2.5 py-1 rounded-lg border border-[#D8CCBD] bg-[#FFFDF9]">結束日期</span>
+                  <span class="flex-1 px-2.5 py-1 rounded-lg border border-[#D8CCBD] bg-[#FFFDF9] text-[#9A8E82]">搜尋情境、身體反應、想法、援助方法、需求…</span>
+                  <span class="spotlight-box px-2.5 py-1 rounded-lg border border-[#D8CCBD] font-bold">依情緒篩選</span>
+                </div>
+              </div>
+
+              <!-- 統計卡 -->
+              <div class="bg-white rounded-2xl border border-[#EAE0D3] p-3.5 flex flex-col gap-2.5 relative">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-[#2E261F]">這段期間的情緒概況</div>
+                    <div class="text-[10px] text-[#8A7D70]">全部期間 • 共 53 筆紀錄、144 次情緒標記</div>
+                  </div>
+                  <div class="callout-bubble">點一下直接篩選紀錄</div>
+                </div>
+                <!-- 四色長條比例圖 -->
+                <div class="w-full h-3 rounded-full overflow-hidden flex">
+                  <div style="width:19%; background:#E06C65"></div>
+                  <div style="width:21%; background:#5A9BD4"></div>
+                  <div style="width:30%; background:#5BA87E"></div>
+                  <div style="width:30%; background:#E5B23E"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-[10px] font-bold">
+                  <div class="px-2 py-1 rounded-lg border border-[#EAE0D3] flex justify-between"><span class="text-[#E06C65]">● 紅區</span><span>28 次 (19%)</span></div>
+                  <div class="px-2 py-1 rounded-lg border border-[#EAE0D3] flex justify-between"><span class="text-[#5A9BD4]">● 藍區</span><span>30 次 (21%)</span></div>
+                  <div class="px-2 py-1 rounded-lg border border-[#EAE0D3] flex justify-between"><span class="text-[#5BA87E]">● 綠區</span><span>43 次 (30%)</span></div>
+                  <div class="px-2 py-1 rounded-lg border border-[#EAE0D3] flex justify-between"><span class="text-[#E5B23E]">● 黃區</span><span>43 次 (30%)</span></div>
+                </div>
+                <!-- 最常出現的情緒 -->
+                <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[10px] font-bold pt-1">
+                  ${[
+                    { n: "開心", c: "5 次", p: "100%", col: "#E5B23E" },
+                    { n: "平靜", c: "4 次", p: "80%", col: "#5BA87E" },
+                    { n: "有希望", c: "4 次", p: "80%", col: "#E5B23E" },
+                    { n: "幸福", c: "4 次", p: "80%", col: "#E5B23E" },
+                    { n: "疲累", c: "4 次", p: "80%", col: "#5A9BD4" },
+                    { n: "樂觀", c: "4 次", p: "80%", col: "#E5B23E" }
+                  ].map(e => `
+                    <div class="px-2 py-1 rounded-lg border border-[#EFE8DF]">
+                      <div class="flex justify-between mb-0.5"><span><span style="color:${e.col}">●</span> ${e.n}</span><span>${e.c}</span></div>
+                      <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden"><div style="width:${e.p}; background:${e.col}" class="h-full rounded-full"></div></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "二、過往紀錄與統計",
+        title: "三種檢視模式切換",
+        tip: "自由切換表格、卡片與月曆三種檢視方式",
+        desc: "過往紀錄提供三種檢視模式自由切換，並可隨時匯出備份。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            ${renderMockHeader("history")}
+            <div class="flex-1 p-5 flex flex-col gap-3 max-w-[880px] w-full mx-auto justify-center">
+              <div class="bg-white rounded-2xl border border-[#EAE0D3] p-4 flex flex-col gap-3 relative">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                    <span class="px-3 py-1 rounded-full btn-terracotta">全部</span>
+                    <span class="px-3 py-1 rounded-full bg-[#F5EFE6]">近 7 天</span>
+                    <span class="px-3 py-1 rounded-full bg-[#F5EFE6]">近 30 天</span>
+                  </div>
+                  <div class="flex items-center gap-2 relative">
+                    <span class="px-3 py-1.5 rounded-lg border border-[#D8CCBD] text-xs">展開情緒統計</span>
+                    <div class="spotlight-box inline-flex rounded-lg bg-[#EFE8DF] p-0.5 text-xs font-bold relative">
+                      <span class="px-3 py-1 rounded-md bg-white shadow-sm">表格</span>
+                      <span class="px-3 py-1 rounded-md text-[#6B5E52]">卡片</span>
+                      <span class="px-3 py-1 rounded-md text-[#6B5E52]">月曆</span>
+                      <div class="callout-bubble absolute -top-8 left-1/2 -translate-x-1/2">3 種檢視模式</div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-lg border border-[#D8CCBD] text-xs font-bold">匯出 CSV</span>
+                  </div>
+                </div>
+                <div class="h-10 rounded-lg border border-[#EAE0D3] bg-[#FFFDF9] px-3 flex items-center text-xs text-[#9A8E82]">
+                  搜尋情境、身體反應、想法、援助方法、需求…
+                </div>
+              </div>
+
+              <!-- 淡入部分紀錄列預覽 -->
+              <div class="bg-white rounded-2xl border border-[#EAE0D3] overflow-hidden opacity-75">
+                <div class="grid grid-cols-12 bg-[#FAF5EE] px-4 py-2 text-[11px] font-bold text-[#6B5E52]">
+                  <div class="col-span-2">日期時間</div>
+                  <div class="col-span-4">情境</div>
+                  <div class="col-span-3">情緒</div>
+                  <div class="col-span-3">需求</div>
+                </div>
+                <div class="grid grid-cols-12 px-4 py-2.5 text-xs border-t border-[#F2EBE0] items-center">
+                  <div class="col-span-2 font-mono text-[11px]">2026-12-27 21:00</div>
+                  <div class="col-span-4 font-bold">準備迎接年底最後一週，雖然微累但心裡很亮</div>
+                  <div class="col-span-3 flex gap-1"><span class="px-2 py-0.5 rounded-full bg-[#5A9BD4] text-white text-[10px]">疲累</span><span class="px-2 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">平靜</span><span class="px-2 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">有希望</span></div>
+                  <div class="col-span-3 text-[11px]">需要平衡的節奏與希望</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "三、三種檢視與匯出",
+        title: "檢視模式 1｜表格",
+        tip: "適合在電腦螢幕上橫向對照所有欄位",
+        desc: "表格模式適合在電腦上一覽所有欄位，方便橫向對照情境、身體反應與需求。",
+        render: () => `
+          <div class="w-full h-full flex flex-col p-4 justify-center relative">
+            <div class="callout-bubble absolute top-3 right-4">檢視模式 1：表格</div>
+            <div class="bg-white rounded-2xl border border-[#EAE0D3] shadow-sm overflow-hidden">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-[#FAF5EE] text-[#5C5147] border-b border-[#EAE0D3]">
+                    <th class="p-2.5 w-[13%]">日期時間</th>
+                    <th class="p-2.5 w-[20%]">情境</th>
+                    <th class="p-2.5 w-[14%]">身體的反應</th>
+                    <th class="p-2.5 w-[16%]">情緒</th>
+                    <th class="p-2.5 w-[14%]">想法</th>
+                    <th class="p-2.5 w-[12%]">立即援助</th>
+                    <th class="p-2.5 w-[11%]">需求</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F2EBE0]">
+                  <tr>
+                    <td class="p-2.5 font-mono">2026-12-27 21:00</td>
+                    <td class="p-2.5 font-bold">準備迎接年底最後一週，雖然微累但心裡很亮</td>
+                    <td class="p-2.5">身體稍微疲倦但胸口溫暖</td>
+                    <td class="p-2.5"><span class="px-1.5 py-0.5 rounded-full bg-[#5A9BD4] text-white text-[10px]">疲累</span> <span class="px-1.5 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">平靜</span> <span class="px-1.5 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">有希望</span></td>
+                    <td class="p-2.5">一步一步慢慢走完今年就好</td>
+                    <td class="p-2.5">整理好桌面早點休息</td>
+                    <td class="p-2.5">平衡的節奏與希望</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono">2026-12-26 14:15</td>
+                    <td class="p-2.5 font-bold">假日靜靜回顧這兩個月的情緒紀錄覺得很踏實</td>
+                    <td class="p-2.5">呼吸平穩、肩頸輕鬆</td>
+                    <td class="p-2.5"><span class="px-1.5 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">冷靜</span> <span class="px-1.5 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">滿足</span> <span class="px-1.5 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">感激</span></td>
+                    <td class="p-2.5">看見情緒來來去去就沒那麼害怕</td>
+                    <td class="p-2.5">謝謝自己誠實面對</td>
+                    <td class="p-2.5">接納自己與覺察</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono">2026-12-25 17:00</td>
+                    <td class="p-2.5 font-bold">聖誕節和朋友交換禮物拆到超實用的東西</td>
+                    <td class="p-2.5">忍不住笑出聲、身體放鬆</td>
+                    <td class="p-2.5"><span class="px-1.5 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">歡慶</span> <span class="px-1.5 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">熱情洋溢</span> <span class="px-1.5 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">開心</span></td>
+                    <td class="p-2.5">每年這時候都很期待見面</td>
+                    <td class="p-2.5">好好道謝並享受笑聲</td>
+                    <td class="p-2.5">連結與歡樂</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono">2026-12-24 20:30</td>
+                    <td class="p-2.5 font-bold">平安夜下班後聽著聖誕歌曲散步回家</td>
+                    <td class="p-2.5">腳步輕快、全身放鬆</td>
+                    <td class="p-2.5"><span class="px-1.5 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">幸福</span> <span class="px-1.5 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">安詳</span> <span class="px-1.5 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">安全</span></td>
+                    <td class="p-2.5">街上的燈飾讓人覺得好溫暖</td>
+                    <td class="p-2.5">買一杯熱拿鐵慢慢走</td>
+                    <td class="p-2.5">平靜喜悅與安全感</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "三、三種檢視與匯出",
+        title: "檢視模式 2｜卡片",
+        tip: "排版清爽，特別適合在手機上滑動閱讀",
+        desc: "卡片模式排版清爽，特別適合在手機螢幕上滑動回顧自己的情緒筆記。",
+        render: () => {
+          const cards = [
+            { d: "2026-12-27 21:00", t: "準備迎接年底最後一週，雖然微累但心裡很亮", tags: [["疲累","#5A9BD4"],["平靜","#5BA87E"],["有希望","#E5B23E"]], b: "身體稍微疲倦但胸口溫暖", n: "需要平衡的節奏與希望" },
+            { d: "2026-12-26 14:15", t: "假日靜靜回顧這兩個月的情緒紀錄覺得很踏實", tags: [["冷靜","#5BA87E"],["滿足","#5BA87E"],["感激","#5BA87E"]], b: "呼吸平穩、肩頸輕鬆", n: "需要接納自己與持續覺察" },
+            { d: "2026-12-25 17:00", t: "聖誕節和朋友交換禮物拆到超實用的東西", tags: [["歡慶","#E5B23E"],["熱情洋溢","#E5B23E"],["開心","#E5B23E"]], b: "忍不住笑出聲、身體放鬆", n: "需要連結與歡樂" },
+            { d: "2026-12-24 20:30", t: "平安夜下班後聽著聖誕歌曲散步回家", tags: [["幸福","#E5B23E"],["安詳","#5BA87E"],["安全","#5BA87E"]], b: "腳步輕快、全身放鬆", n: "需要平靜的喜悅與安全感" },
+            { d: "2026-12-23 15:40", t: "收到同事送的手寫小禮物覺得被重視", tags: [["驚喜","#E5B23E"],["欣喜","#E5B23E"],["有福氣","#5BA87E"]], b: "心跳柔和、眼睛發亮", n: "需要被珍惜與連結" },
+            { d: "2026-12-22 18:20", t: "冬至吃了一碗熱呼呼的湯圓", tags: [["柔和","#5BA87E"],["感激","#5BA87E"],["平靜","#5BA87E"]], b: "喉嚨與胃都暖暖的", n: "需要節日溫暖與安穩" }
+          ];
+          return `
+            <div class="w-full h-full flex flex-col p-5 justify-center relative">
+              <div class="callout-bubble absolute top-3 right-4">檢視模式 2：卡片（手機閱讀便利）</div>
+              <div class="grid grid-cols-3 gap-3 max-w-[900px] w-full mx-auto">
+                ${cards.map(c => `
+                  <div class="bg-white rounded-2xl border border-[#EAE0D3] p-3 shadow-sm flex flex-col gap-1.5 text-[11px]">
+                    <div class="text-[10px] font-mono text-[#8A7D70]">${c.d}</div>
+                    <div class="font-bold text-[#2E261F] leading-snug line-clamp-2">${c.t}</div>
+                    <div class="flex flex-wrap gap-1">
+                      ${c.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-white text-[9px] font-bold" style="background:${t[1]}">${t[0]}</span>`).join('')}
+                    </div>
+                    <div class="text-[10px] text-[#5C5147]"><span class="font-bold">身體反應：</span>${c.b}</div>
+                    <div class="text-[10px] text-[#5C5147]"><span class="font-bold">需求：</span>${c.n}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        chapter: "三、三種檢視與匯出",
+        title: "檢視模式 3｜月曆",
+        tip: "色點標示每天情緒分布，點擊日期展開當日紀錄",
+        desc: "月曆以顏色圓點標示每天的情緒分布，直接點擊日期就能展開當日完整紀錄。",
+        render: () => {
+          const dots = {
+            1:["#5BA87E","#E5B23E"], 2:["#E06C65"], 3:["#5A9BD4"], 4:["#E5B23E"], 5:["#E06C65"],
+            6:["#5BA87E"], 7:["#E5B23E"], 8:["#E06C65","#5A9BD4"], 9:["#5BA87E","#E5B23E"], 10:["#5A9BD4"],
+            11:["#E5B23E"], 12:["#5BA87E"], 13:["#5A9BD4"], 14:["#E06C65"], 15:["#5BA87E","#E5B23E"],
+            16:["#E06C65"], 17:["#5A9BD4"], 18:["#5BA87E","#E5B23E"], 19:["#E5B23E"], 20:["#E5B23E"],
+            21:["#5A9BD4"], 22:["#5BA87E"], 23:["#5BA87E","#E5B23E"], 24:["#5BA87E","#E5B23E"], 25:["#E5B23E"],
+            26:["#5BA87E"], 27:["#5A9BD4","#5BA87E","#E5B23E"]
+          };
+          return `
+            <div class="w-full h-full flex flex-col p-4 justify-center gap-2.5 max-w-[860px] w-full mx-auto relative">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded border border-[#D8CCBD] bg-white">‹</span>
+                  <span class="text-sm">2026 年 12 月</span>
+                  <span class="px-2 py-0.5 rounded border border-[#D8CCBD] bg-white">›</span>
+                  <span class="px-2.5 py-0.5 rounded bg-[#EFE8DF] text-[11px]">本月</span>
+                </div>
+                <div class="flex items-center gap-2.5 text-[10px]">
+                  <span class="text-[#E06C65]">● 紅區</span>
+                  <span class="text-[#5A9BD4]">● 藍區</span>
+                  <span class="text-[#5BA87E]">● 綠區</span>
+                  <span class="text-[#E5B23E]">● 黃區</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1 text-[10px]">
+                ${["日","一","二","三","四","五","六"].map(w => `<div class="text-center font-bold text-[#8A7D70] py-0.5">${w}</div>`).join('')}
+                <div></div><div></div>
+                ${Array.from({length: 28}, (_, i) => i + 1).map(day => {
+                  const sel = day === 27;
+                  return `
+                    <div class="h-10 rounded-lg border px-1.5 py-1 flex flex-col justify-between ${sel ? 'spotlight-box bg-[#B46A46] text-white border-[#B46A46]' : 'bg-white border-[#EAE0D3]'}">
+                      <div class="flex justify-between font-bold"><span>${day}</span><span class="text-[9px] opacity-70">${dots[day] ? '1筆' : ''}</span></div>
+                      <div class="flex justify-center gap-1">${(dots[day] || []).map(c => `<span class="w-2 h-2 rounded-full border border-white/60" style="background:${c}"></span>`).join('')}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- 當日紀錄預覽 -->
+              <div class="flex items-center gap-3">
+                <div class="flex-1 bg-white rounded-xl border border-[#EAE0D3] p-2.5 flex items-center justify-between text-xs shadow-sm">
+                  <div>
+                    <div class="text-[10px] font-bold text-[#B46A46]">2026-12-27 當日紀錄（共 1 筆）</div>
+                    <div class="font-bold text-[#2E261F]">準備迎接年底最後一週，雖然微累但心裡很亮</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <span class="px-2 py-0.5 rounded-full bg-[#5A9BD4] text-white text-[10px]">疲累</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#5BA87E] text-white text-[10px]">平靜</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E5B23E] text-white text-[10px]">有希望</span>
+                  </div>
+                </div>
+                <div class="callout-bubble">點擊日期展開當日紀錄</div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        chapter: "三、三種檢視與匯出",
+        title: "匯出 CSV 下載備份",
+        tip: "一鍵下載成試算表檔案，方便個人備份",
+        desc: "點選「匯出 CSV」即可將所有情緒紀錄下載成試算表檔案，方便個人備份或進一步分析。",
+        render: () => `
+          <div class="w-full h-full flex flex-col relative">
+            ${renderMockHeader("history")}
+            <!-- 右上角瀏覽器下載完成浮動卡 -->
+            <div class="absolute top-3 right-4 z-30 pop-in bg-white rounded-xl shadow-xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#16A34A]/15 text-[#16A34A] flex items-center justify-center font-bold text-xs">CSV</div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">情緒觀察紀錄_2026-12-28.csv</div>
+                <div class="text-[10px] text-slate-500">12.6 KB • 完成</div>
+              </div>
+            </div>
+
+            <!-- 箭頭指向下載卡 -->
+            <div class="absolute top-[74px] right-[120px] z-20 bounce-arrow text-[#2563EB] flex flex-col items-center">
+              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </div>
+
+            <div class="flex-1 p-5 flex items-center justify-center">
+              <div class="w-full max-w-[820px] bg-white rounded-2xl border border-[#EAE0D3] p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex gap-1.5 text-xs font-bold">
+                    <span class="px-3 py-1 rounded-full btn-terracotta">全部</span>
+                    <span class="px-3 py-1 rounded-full bg-[#F5EFE6]">近 7 天</span>
+                    <span class="px-3 py-1 rounded-full bg-[#F5EFE6]">近 30 天</span>
+                    <span class="px-3 py-1 rounded-full bg-[#F5EFE6]">本月</span>
+                  </div>
+                  <div class="flex items-center gap-2 relative">
+                    <span class="px-3 py-1.5 rounded-lg border border-[#D8CCBD] text-xs">展開情緒統計</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-[#EFE8DF] text-xs">表格 | 卡片 | 月曆</span>
+                    <span class="spotlight-box px-3.5 py-1.5 rounded-lg bg-white border border-[#D8CCBD] text-xs font-bold text-[#2E261F]">匯出 CSV</span>
+                    <div class="callout-bubble absolute top-11 right-0">點選匯出 CSV 立即下載</div>
+                  </div>
+                </div>
+                <div class="h-12 rounded-lg border border-[#EAE0D3] bg-[#FFFDF9] px-3 flex items-center text-xs text-[#9A8E82]">
+                  搜尋情境、身體反應、想法、援助方法、需求…
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "四、滋養時刻",
+        title: "滋養時刻｜文字與圖片紀錄",
+        tip: "圖片會私密上傳至個人 Google 雲端硬碟",
+        desc: "專門記錄讓你感到安全、舒適、受呵護的時刻，支援文字與最多 3 張照片，並私密保存在個人 Google 雲端。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            ${renderMockHeader("nourish")}
+            <div class="flex-1 p-4 flex flex-col justify-center gap-2.5 max-w-[820px] w-full mx-auto">
+              <!-- 淡綠色說明卡 -->
+              <div class="bg-[#F0F7F1] border border-[#CFE3D2] rounded-2xl p-3 text-[#2F5233]">
+                <div class="text-xs font-bold mb-0.5">✨ 滋養時刻</div>
+                <div class="text-[11px]">曾讓你感到安全、舒適、受到呵護或保護的時刻。圖片將私密存放在個人 Google 雲端硬碟「情緒觀察日記_滋養時刻圖片」資料夾中，預設僅自己可見。</div>
+              </div>
+
+              <!-- 紀錄表單 -->
+              <div class="bg-white rounded-2xl border border-[#EAE0D3] p-4 flex flex-col gap-2.5 relative">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-bold text-[#2E261F]">記錄一個滋養時刻</div>
+                  <div class="callout-bubble">文字與圖片可並存（上傳個人雲端）</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-[11px]">
+                  <div>
+                    <label class="font-bold block mb-1">日期與時間 *</label>
+                    <div class="px-3 py-1.5 rounded-lg border border-[#D8CCBD] bg-[#FFFDF9]">2026/12/28 上午 12:30</div>
+                  </div>
+                  <div>
+                    <label class="font-bold block mb-1">標題（選填）</label>
+                    <div class="px-3 py-1.5 rounded-lg border border-[#D8CCBD] text-[#9A8E82]">例如：午後陽台的溫暖陽光</div>
+                  </div>
+                </div>
+                <div class="text-[11px]">
+                  <label class="font-bold block mb-1">文字說明（感受、細節與身體知覺）</label>
+                  <div class="h-14 rounded-lg border border-[#D8CCBD] p-2 text-[#9A8E82]">和什麼人？在什麼地方？做了什麼事？身體有什麼安全、舒適的感覺？</div>
+                </div>
+                <div class="spotlight-box p-2 bg-[#FFFDF9] text-[11px]">
+                  <label class="font-bold block mb-1">上傳圖片（最多 3 張，自動壓縮省空間）</label>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded border border-[#CFC3B4] bg-[#F5EFE6] font-semibold">選擇檔案</span>
+                    <span class="text-[#8A7D70]">0 / 3</span>
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                  <span class="px-3 py-1.5 rounded-lg bg-[#F5EFE6] border border-[#D8CCBD] text-xs font-semibold">清空重填</span>
+                  <span class="px-4 py-1.5 rounded-lg btn-terracotta text-xs font-bold">儲存滋養時刻</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "五、分享與回饋互動",
+        title: "分享管理｜雙模式與連結管理",
+        tip: "可隨時暫停或撤銷已建立的分享連結",
+        desc: "可選擇純唯讀分享給親友，或分享給老師進行註解互動；所有已建立連結都能隨時暫停或撤銷。",
+        render: () => `
+          <div class="w-full h-full flex flex-col">
+            ${renderMockHeader("share")}
+            <div class="flex-1 p-4 flex flex-col justify-center gap-2.5 max-w-[860px] w-full mx-auto">
+              <!-- 兩種分享模式卡片 -->
+              <div class="spotlight-box p-2 bg-white grid grid-cols-2 gap-2.5 relative">
+                <div class="callout-bubble absolute -top-4 right-3">分為一般唯讀與老師可註解兩種</div>
+                <div class="rounded-xl border-2 border-[#5BA87E] bg-[#F3FAF6] p-2.5">
+                  <div class="text-xs font-bold text-[#2E261F]">👁 一般分享（純唯讀）</div>
+                  <div class="text-[10px] text-[#5C5147] mt-0.5">適合分享給信任的親友檢視與篩選，完全看不到老師註解。</div>
+                </div>
+                <div class="rounded-xl border border-[#EAE0D3] bg-[#FFFDF9] p-2.5">
+                  <div class="text-xs font-bold text-[#2E261F]">💬 分享作業給老師（唯讀＋可下註解）</div>
+                  <div class="text-[10px] text-[#5C5147] mt-0.5">老師可針對單筆紀錄新增或修改註解，您也可以在下方回覆互動。</div>
+                </div>
+              </div>
+
+              <!-- 產生連結簡化表單 -->
+              <div class="bg-white rounded-xl border border-[#EAE0D3] p-3 grid grid-cols-12 gap-2 text-[10px] items-center">
+                <div class="col-span-3 px-2.5 py-1.5 rounded border border-[#D8CCBD] text-[#8A7D70]">對象或作業備註名稱 *</div>
+                <div class="col-span-3 px-2.5 py-1.5 rounded border border-[#D8CCBD] text-[#8A7D70]">開啟密碼（選填）</div>
+                <div class="col-span-3 px-2.5 py-1.5 rounded border border-[#D8CCBD] font-bold">全部紀錄 / 時間 / 單筆 ▾</div>
+                <div class="col-span-3 text-right">
+                  <span class="inline-block px-3 py-1.5 rounded-lg btn-terracotta font-bold">產生專屬分享連結</span>
+                </div>
+              </div>
+
+              <!-- 已建立連結管理 -->
+              <div class="spotlight-box bg-white p-3 border border-[#EAE0D3] relative">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-[#2E261F]">莉凌老師</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[10px] font-bold">老師可下註解</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">已設密碼</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">啟用中</span>
+                  </div>
+                  <div class="flex gap-1.5 text-[10px] font-bold">
+                    <span class="px-2 py-1 rounded border border-[#D8CCBD] bg-white">複製連結</span>
+                    <span class="px-2 py-1 rounded border border-[#D8CCBD] bg-white">暫停分享</span>
+                    <span class="px-2 py-1 rounded border border-red-200 text-red-600 bg-red-50">撤銷並刪除</span>
+                  </div>
+                </div>
+                <div class="text-[10px] text-[#8A7D70] font-mono truncate bg-[#FAF6F0] px-2.5 py-1 rounded">https://script.google.com/macros/s/AKfycbybYvrn8HuzdRytYDbmeix1FYQYndyne2AP9elHFmU0r4.../exec?share=a01b54a7b0</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: "五、分享與回饋互動",
+        title: "老師註解與雙向回覆",
+        tip: "雙方皆可透過留言串進行註解與回覆互動",
+        desc: "收到分享連結的人點開單筆紀錄即可在最下方留下回饋；送出後，同學在後台就能看到註解並雙向回覆。",
+        render: () => `
+          <div class="w-full h-full bg-[#3B332B]/40 flex items-center justify-center p-4">
+            <div class="pop-in w-full max-w-[660px] bg-white rounded-3xl shadow-2xl border border-[#EAE0D3] p-5 flex flex-col gap-3">
+              <div class="flex items-start justify-between border-b border-[#F2EBE0] pb-2">
+                <div>
+                  <div class="text-sm font-bold text-[#2E261F]">準備迎接年底最後一週，雖然微累但心裡很亮</div>
+                  <div class="text-[10px] text-[#8A7D70]">觀察時間：2026-12-27 21:00</div>
+                </div>
+                <span class="text-slate-400 text-lg leading-none">×</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="rounded-lg border border-[#EFE8DF] p-2">
+                  <div class="text-[10px] font-bold text-[#8A7D70]">立即援助的方法</div>
+                  <div>整理好桌面早點休息迎接新的一天</div>
+                </div>
+                <div class="rounded-lg border border-[#EFE8DF] p-2">
+                  <div class="text-[10px] font-bold text-[#8A7D70]">需求</div>
+                  <div>需要平衡的節奏與希望</div>
+                </div>
+              </div>
+
+              <!-- 老師註解與回覆焦點區 -->
+              <div class="spotlight-box p-3.5 bg-[#FFFDF9] border border-[#EAE0D3] relative flex flex-col gap-2">
+                <div class="callout-bubble absolute -top-4 right-3">雙向註解與回覆留言串</div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#2E261F]">老師註解與回覆</span>
+                  <span class="text-[10px] text-[#9A8E82]">尚無註解</span>
+                </div>
+                <div class="rounded-lg border border-[#D8CCBD] bg-white px-3 py-1.5 text-xs font-semibold flex justify-between items-center">
+                  <span>老師連結：莉凌老師</span>
+                  <span class="text-slate-400">▾</span>
+                </div>
+                <div class="h-14 rounded-lg border border-[#D8CCBD] bg-white px-3 py-2 text-[11px] text-[#9A8E82]">
+                  寫下您的回覆或筆記…
+                </div>
+                <div class="flex justify-end">
+                  <span class="px-3.5 py-1.5 rounded-lg bg-[#EFE8DF] border border-[#D8CCBD] text-xs font-bold text-[#4A3F35]">送出回覆</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="px-3 py-1 rounded-lg border border-red-200 text-red-600 text-xs font-semibold">刪除此紀錄</span>
+                <div class="flex gap-2">
+                  <span class="px-3 py-1 rounded-lg border border-[#D8CCBD] bg-white text-xs font-semibold">編輯紀錄</span>
+                  <span class="px-3 py-1 rounded-lg border border-[#D8CCBD] bg-white text-xs font-semibold">關閉</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // 狀態管理
+    let currentIndex = 0;
+    let isPlaying = false;
+    let speedMs = 5000;
+    let autoTimer = null;
+    let progressRaf = null;
+    let progressStart = 0;
+
+    // DOM 元素
+    const slideViewport = document.getElementById("slideViewport");
+    const stageStepBadge = document.getElementById("stageStepBadge");
+    const stageTitleBadge = document.getElementById("stageTitleBadge");
+    const sidebarChapterTag = document.getElementById("sidebarChapterTag");
+    const sidebarStepNum = document.getElementById("sidebarStepNum");
+    const sidebarTitle = document.getElementById("sidebarTitle");
+    const sidebarDesc = document.getElementById("sidebarDesc");
+    const sidebarTip = document.getElementById("sidebarTip");
+    const footerStepText = document.getElementById("footerStepText");
+    const overallProgressFill = document.getElementById("overallProgressFill");
+    const autoProgressBar = document.getElementById("autoProgressBar");
+    const stepDotsContainer = document.getElementById("stepDotsContainer");
+    const chapterNav = document.getElementById("chapterNav");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const playPauseLabel = document.getElementById("playPauseLabel");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
+    const toggleSidebarLabel = document.getElementById("toggleSidebarLabel");
+    const narrationSidebar = document.getElementById("narrationSidebar");
+    const presentBtn = document.getElementById("presentBtn");
+    const exitPresentBtn = document.getElementById("exitPresentBtn");
+
+    // 建立章節導覽按鈕
+    function initChapterNav() {
+      chapterNav.innerHTML = chapters.map(ch => `
+        <button data-start="${ch.start}" class="chapter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-[#EBF3F9] hover:text-[#2563EB]">
+          ${ch.label}
+        </button>
+      `).join('');
+      chapterNav.querySelectorAll(".chapter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          goToSlide(parseInt(btn.dataset.start, 10));
+        });
+      });
+    }
+
+    // 建立底部 14 個步驟圓點
+    function initStepDots() {
+      stepDotsContainer.innerHTML = slides.map((s, idx) => `
+        <button data-idx="${idx}" title="步驟 ${idx + 1}：${s.title}" class="step-dot w-3 h-3 rounded-full border-2 border-white bg-slate-300 shadow-sm"></button>
+      `).join('');
+      stepDotsContainer.querySelectorAll(".step-dot").forEach(dot => {
+        dot.addEventListener("click", () => {
+          goToSlide(parseInt(dot.dataset.idx, 10));
+        });
+      });
+    }
+
+    // 更新畫面
+    function renderSlide() {
+      const s = slides[currentIndex];
+      slideViewport.innerHTML = `<div class="w-full h-full slide-enter">${s.render()}</div>`;
+
+      // 更新徽章與旁白
+      const numText = `步驟 ${currentIndex + 1} / ${slides.length}`;
+      stageStepBadge.textContent = numText;
+      stageTitleBadge.textContent = s.title;
+      sidebarChapterTag.textContent = s.chapter;
+      sidebarStepNum.textContent = numText;
+      sidebarTitle.textContent = s.title;
+      sidebarDesc.textContent = s.desc;
+      sidebarTip.querySelector("span").textContent = s.tip;
+      footerStepText.textContent = `第 ${currentIndex + 1} / ${slides.length} 步`;
+
+      // 更新整體進度條
+      const pct = ((currentIndex + 1) / slides.length) * 100;
+      overallProgressFill.style.width = `${pct}%`;
+
+      // 更新圓點樣式
+      stepDotsContainer.querySelectorAll(".step-dot").forEach((dot, idx) => {
+        if (idx === currentIndex) {
+          dot.className = "step-dot w-3.5 h-3.5 rounded-full border-2 border-white bg-[#2563EB] shadow scale-110";
+        } else if (idx < currentIndex) {
+          dot.className = "step-dot w-2.5 h-2.5 rounded-full border border-white bg-[#3B82B6]";
+        } else {
+          dot.className = "step-dot w-2.5 h-2.5 rounded-full border border-white bg-slate-300";
+        }
+      });
+
+      // 更新章節高亮
+      chapterNav.querySelectorAll(".chapter-btn").forEach((btn, idx) => {
+        const ch = chapters[idx];
+        const active = currentIndex >= ch.start && currentIndex <= ch.end;
+        btn.className = active
+          ? "chapter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-[#3B82B6] text-white shadow-sm"
+          : "chapter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-[#EBF3F9] hover:text-[#2563EB]";
+      });
+
+      // 按鈕狀態
+      prevBtn.disabled = currentIndex === 0;
+      prevBtn.classList.toggle("opacity-40", currentIndex === 0);
+      nextBtn.disabled = currentIndex === slides.length - 1;
+      nextBtn.classList.toggle("opacity-40", currentIndex === slides.length - 1);
+
+      // 若正在自動播放，重新啟動單步進度條
+      if (isPlaying) {
+        startStepProgress();
+      } else {
+        autoProgressBar.style.width = "0%";
+      }
+    }
+
+    function goToSlide(idx) {
+      currentIndex = Math.max(0, Math.min(slides.length - 1, idx));
+      renderSlide();
+    }
+
+    // 自動播放控制
+    function startStepProgress() {
+      cancelAnimationFrame(progressRaf);
+      clearTimeout(autoTimer);
+      progressStart = performance.now();
+
+      function tick(now) {
+        if (!isPlaying) return;
+        const elapsed = now - progressStart;
+        const pct = Math.min(100, (elapsed / speedMs) * 100);
+        autoProgressBar.style.width = `${pct}%`;
+        if (elapsed < speedMs) {
+          progressRaf = requestAnimationFrame(tick);
+        }
+      }
+      progressRaf = requestAnimationFrame(tick);
+
+      autoTimer = setTimeout(() => {
+        if (!isPlaying) return;
+        if (currentIndex < slides.length - 1) {
+          currentIndex++;
+          renderSlide();
+        } else {
+          stopAutoPlay();
+        }
+      }, speedMs);
+    }
+
+    function startAutoPlay() {
+      if (currentIndex === slides.length - 1) {
+        currentIndex = 0;
+        renderSlide();
+      }
+      isPlaying = true;
+      playIcon.classList.add("hidden");
+      pauseIcon.classList.remove("hidden");
+      playPauseLabel.textContent = "暫停播放";
+      startStepProgress();
+    }
+
+    function stopAutoPlay() {
+      isPlaying = false;
+      cancelAnimationFrame(progressRaf);
+      clearTimeout(autoTimer);
+      autoProgressBar.style.width = "0%";
+      playIcon.classList.remove("hidden");
+      pauseIcon.classList.add("hidden");
+      playPauseLabel.textContent = "自動播放";
+    }
+
+    // 事件綁定
+    playPauseBtn.addEventListener("click", () => isPlaying ? stopAutoPlay() : startAutoPlay());
+    prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
+    nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
+    restartBtn.addEventListener("click", () => {
+      goToSlide(0);
+      startAutoPlay();
+    });
+
+    // 速度切換
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        speedMs = parseInt(btn.dataset.speed, 10);
+        document.querySelectorAll(".speed-btn").forEach(b => {
+          b.className = "speed-btn px-2.5 py-1 rounded-md text-slate-600 transition";
+        });
+        btn.className = "speed-btn px-2.5 py-1 rounded-md bg-white text-[#2563EB] shadow-sm transition";
+        if (isPlaying) startStepProgress();
+      });
+    });
+
+    // 顯示／隱藏右側解說旁白
+    toggleSidebarBtn.addEventListener("click", () => {
+      const isHidden = narrationSidebar.classList.toggle("hidden");
+      toggleSidebarLabel.textContent = isHidden ? "顯示解說旁白" : "隱藏解說旁白";
+    });
+
+    // 簡報模式／全螢幕切換
+    function togglePresentationMode() {
+      const active = document.body.classList.toggle("presentation-mode");
+      exitPresentBtn.classList.toggle("hidden", !active);
+      if (active && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!active && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    presentBtn.addEventListener("click", togglePresentationMode);
+    exitPresentBtn.addEventListener("click", togglePresentationMode);
+
+    // 鍵盤快捷鍵（空白鍵播放/暫停、左右方向鍵切換步驟）
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        isPlaying ? stopAutoPlay() : startAutoPlay();
+      } else if (e.code === "ArrowRight") {
+        goToSlide(currentIndex + 1);
+      } else if (e.code === "ArrowLeft") {
+        goToSlide(currentIndex - 1);
+      }
+    });
+
+    // 初始化
+    initChapterNav();
+    initStepDots();
+    renderSlide();
+  </script>
+</body>
+</html>
